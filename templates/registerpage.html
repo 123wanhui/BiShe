@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>注册页面</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style_register.css') }}">
+</head>
+<body>
+<!-- 页面内显示flash消息 -->
+<!--把后端发来的所有提示消息，存到 messages 里-->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages" style="position: absolute; left: 0; right: 0; top: 60px; display: flex; justify-content: center; z-index: 10; pointer-events: none;">
+      {% for category, message in messages %}
+        <div class="flash-message {{ category }}" style="background: #ffeaea; color: #d8000c; border: 1.5px solid #f5c6cb; border-radius: 12px; padding: 16px 40px; font-size: 18px; box-shadow: 0 6px 24px rgba(220,0,0,0.13); margin-bottom: 10px; min-width: 260px; text-align: center; font-weight: 600; letter-spacing: 1px; opacity: 0.97; animation: fadeInDown 0.7s cubic-bezier(.39,.575,.56,1.000); pointer-events: auto;">
+          <i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>
+            {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+ <div class="register-card">
+        <div class="card-header">
+            <h2 class="card-title">用户注册</h2>
+            <p class="card-subtitle">请填写以下信息完成注册</p>
+        </div>
+        <form method="post" action="{{ url_for('auth.handle_registration') }}" class="form-container">
+            <div class="form-group">
+                <label for="username" class="form-label">用户名</label>
+                <input type="text" id="username" name="username" class="form-input" required placeholder="请输入用户名">
+            </div>
+
+            <div class="form-group">
+                <label for="realname" class="form-label">真实姓名</label>
+                <input type="text" id="realname" name="realname" class="form-input" required placeholder="请输入真实姓名">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">密码</label>
+                <input type="password" id="password" name="password" class="form-input" required placeholder="请输入密码">
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password" class="form-label">确认密码</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-input" required placeholder="请再次输入密码">
+                <span id="password-match-message" style="display: none; color: #dc3545; font-size: 14px; margin-top: 5px;"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">性别</label>
+                <div class="gender-group">
+                    <label class="gender-label">
+                        <input type="radio" name="gender" value="1" class="gender-input" checked>
+                        <span>男</span>
+                    </label>
+                    <label class="gender-label">
+                        <input type="radio" name="gender" value="0" class="gender-input">
+                        <span>女</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+<!--              绑定 id 是 email 的那个输入框-->
+                <label for="email" class="form-label">邮箱</label>
+                <input type="email" id="email" name="email" class="form-input" required placeholder="请输入邮箱">
+            </div>
+
+            <div class="form-group">
+                <label for="phone" class="form-label">电话</label>
+                <input type="tel" id="phone" name="phone" class="form-input" pattern="[0-9]{11}" placeholder="请输入11位手机号">
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="submit-btn" id="submit-btn">注册</button>
+                <button type="reset" class="reset-btn">重置</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 验证两次密码是否一致
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        const passwordMatchMessage = document.getElementById('password-match-message');
+        const submitBtn = document.getElementById('submit-btn');
+        const form = document.querySelector('.form-container');
+
+        function validatePasswordMatch() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+          <!--情况1：确认密码为空，隐藏提示信息，展示跳过>
+            if (confirmPassword === '') {
+                passwordMatchMessage.style.display = 'none';
+                return true;
+            }
+            <!--情况2：两次密码不一致，'block'显示提示信息-->
+            if (password !== confirmPassword) {
+                passwordMatchMessage.style.display = 'block';
+                passwordMatchMessage.textContent = '两次输入的密码不一致';
+            <!--  1.设置文字颜色为红色。2.按钮禁止，点不动 3.按钮变浅 4、鼠标放上去变成禁止符号-->
+                passwordMatchMessage.style.color = '#dc3545';
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.6';
+                submitBtn.style.cursor = 'not-allowed';
+                return false;
+<!--                情况3：两次密码一致 -->
+            } else {
+                passwordMatchMessage.style.display = 'block';
+                passwordMatchMessage.textContent = '密码匹配';
+                passwordMatchMessage.style.color = '#28a745';
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
+                return true;
+            }
+        }
+
+       <!--密码框输入事件，只要用户打字/删字，就执行验证函数-->
+        passwordInput.addEventListener('input', validatePasswordMatch);
+        confirmPasswordInput.addEventListener('input', validatePasswordMatch);
+
+        <!-- 用户点击提交按钮时，若密码不一致，返回flase，停在当前页面 -->
+        form.addEventListener('submit', function(e) {
+            if (!validatePasswordMatch()) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+
+</body>
+</html>

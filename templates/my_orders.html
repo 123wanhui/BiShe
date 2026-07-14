@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="{{ url_for('static', filename='js/my_orders.js') }}"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <header>
+            <nav class="main-nav">
+                <div class="nav-left">
+                    <a href="{{ url_for('home.home') }}" class="nav-link">首页</a>
+                    <a href="{{ url_for('products.products') }}" class="nav-link">美食分类</a>
+                    <a href="{{ url_for('cart.cart') }}" class="nav-link">我的购物车</a>
+                    <a href="{{ url_for('orders.my_orders') }}" class="nav-link active">我的订单</a>
+                    <a href="{{ url_for('home.problem') }}" class="nav-link">常见问题</a>
+                </div>
+                <div class="nav-right">
+                    <form class="search-box" method="GET" action="{{ url_for('products.products') }}">
+                        <input type="text" name="search_query" placeholder="请输入搜索商品名称" value="{{ request.args.get('search_query', '') }}">
+                        <button type="submit">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </form>
+                </div>
+            </nav>
+        </header>
+
+        <div class="cart-page">
+            <h2>我的订单</h2>
+            {% if orders %}
+            <div class="cart-items">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品</th>
+                            <th>下单日期</th>
+                            <th>单价</th>
+                            <th>数量</th>
+                            <th>总金额</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                     <!-- 循环展示每一个订单 -->
+                        {% for order in orders %}
+                        <tr>
+                            <td>
+                                 <!-- 1. 商品：图片 + 名称 -->
+                                <div class="product-cell">
+                                    <img src="{{ url_for('static', filename=order.product_image) if order.product_image else 'https://placehold.co/80x60/eee/ccc?text=N/A' }}" alt="{{ order.product_name }}">
+                                    <span>{{ order.product_name }}</span>
+                                </div>
+                            </td>
+                               <!-- 2. 下单日期（精简显示），truncate(16, true, '')：截断字符串（只保留 16 个字符，严格按字符截断（不按单词），截断后不显示省略号） -->
+                              <!--  2025-12-25 14:30:59 （一共 19 个字符），截断后（刚好 16 字符）：2025-12-25 14:30-->
+                            <td>{{ order.date | truncate(16, true, '') }}</td>
+                            <!-- 3. 单价（保留2位小数） -->
+                            <td>¥{{ "%.2f"|format(order.product_price) }}</td>
+                            <!-- 4. 购买数量 -->
+                            <td>{{ order.quantity }}</td>
+                              <!-- 5. 总金额 -->
+                            <td><strong>¥{{ "%.2f"|format(order.total) }}</strong></td>
+                             <!-- 6. 收货地址（带定位图标） -->
+                            <td style="max-width: 200px; word-wrap: break-word; font-size: 13px; color: #6b7280;">
+                                <i class="fas fa-map-marker-alt" style="color: #FF7A00; margin-right: 4px;"></i>
+                                {{ order.delivery_address if order.delivery_address else '未填写地址' }}
+                            </td>
+                            <td>
+                                 <!-- 7. 操作：已评价 / 立即评价 -->
+                                {% if order.has_reviewed %}
+                                    <span style="color: #10b981; font-size: 14px;">
+                                        <i class="fas fa-check-circle"></i> 已评价
+                                    </span>
+                                {% else %}
+                                    <button onclick="showReviewModal({{ order.produce_id }}, '{{ order.product_name }}', {{ order.order_id }})" 
+                                            style="background: linear-gradient(135deg, #FF7A00 0%, #E66A00 100%); 
+                                                   color: white; 
+                                                   border: none; 
+                                                   padding: 8px 16px; 
+                                                   border-radius: 8px; 
+                                                   cursor: pointer; 
+                                                   font-size: 14px;
+                                                   font-weight: 600;">
+                                        <i class="fas fa-star"></i> 立即评价
+                                    </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+
+            <!-- 如果没有任何订单 -->
+            <div class="empty-cart">
+                <i class="fas fa-receipt"></i>
+                <p>您还没有任何订单记录</p>
+                <a href="{{ url_for('products.products') }}" class="btn-shopping">马上去购物</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 评价弹窗 -->
+    <div id="reviewModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 20px; padding: 30px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <h3 style="margin: 0 0 20px 0; font-size: 24px; font-weight: 700;">评价商品</h3>
+            <p id="reviewProductName" style="color: #6b7280; margin-bottom: 20px;"></p>
+            
+            <form method="POST" action="" id="reviewForm" onsubmit="return submitReviewForm(event)">
+                <input type="hidden" name="redirect_to" value="my_orders">
+                <input type="hidden" name="rating" id="modalRatingInput" value="5" required>
+                  <!-- 五星评分（点击星星打分） -->
+                <div class="rating-selector" id="modalRatingSelector" style="display: flex; gap: 8px; margin-bottom: 16px; flex-direction: row-reverse; justify-content: flex-end;">
+                    <span class="rating-star" data-rating="5" onclick="selectModalRating(5)" style="font-size: 32px; color: #fbbf24; cursor: pointer;">
+                        <i class="fas fa-star"></i>
+                    </span>
+                    <span class="rating-star" data-rating="4" onclick="selectModalRating(4)" style="font-size: 32px; color: #fbbf24; cursor: pointer;">
+                        <i class="fas fa-star"></i>
+                    </span>
+                    <span class="rating-star" data-rating="3" onclick="selectModalRating(3)" style="font-size: 32px; color: #fbbf24; cursor: pointer;">
+                        <i class="fas fa-star"></i>
+                    </span>
+                    <span class="rating-star" data-rating="2" onclick="selectModalRating(2)" style="font-size: 32px; color: #fbbf24; cursor: pointer;">
+                        <i class="fas fa-star"></i>
+                    </span>
+                    <span class="rating-star" data-rating="1" onclick="selectModalRating(1)" style="font-size: 32px; color: #fbbf24; cursor: pointer;">
+                        <i class="fas fa-star"></i>
+                    </span>
+                </div>
+                 <!-- 评价内容输入框 -->
+                <textarea name="comment" id="modalComment" placeholder="分享您的用餐体验，帮助其他用户更好地选择..." 
+                          style="width: 100%; min-height: 120px; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 14px; font-family: inherit; resize: vertical; margin-bottom: 16px;"
+                          maxlength="500"></textarea>
+
+                 <!-- 取消 + 提交按钮 -->
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button type="button" onclick="closeReviewModal()" 
+                            style="padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; background: #f3f4f6; color: #6b7280;">
+                        取消
+                    </button>
+                    <button type="submit" 
+                            style="padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; background: linear-gradient(135deg, #FF7A00 0%, #E66A00 100%); color: white;">
+                        <i class="fas fa-paper-plane"></i> 提交评价
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
+

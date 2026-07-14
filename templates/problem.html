@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>常见问题 - 在线点餐系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/problem.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <header>
+            <nav class="main-nav">
+                <div class="nav-left">
+                    <a href="{{ url_for('home.home') }}" class="nav-link">首页</a>
+                    <a href="{{ url_for('products.products') }}" class="nav-link">美食分类</a>
+                    <a href="{{ url_for('cart.cart') }}" class="nav-link">我的购物车</a>
+                    <a href="{{ url_for('orders.my_orders') }}" class="nav-link">我的订单</a>
+                    <a href="{{ url_for('home.problem') }}" class="nav-link active">常见问题</a>
+                </div>
+                <div class="nav-right">
+                    <form class="search-box" method="GET" action="{{ url_for('products.products') }}">
+                        <input type="text" name="search_query" placeholder="请输入搜索商品名称" value="{{ request.args.get('search_query', '') }}">
+                        <button type="submit">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </form>
+                </div>
+            </nav>
+        </header>
+
+        <div class="problem-page">
+            <h1>常见问题</h1>
+            
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 如何下单？</h3>
+                <p>您可以在"美食分类"页面浏览商品，点击商品卡片上的"+"按钮将商品添加到购物车，然后在"我的购物车"页面确认订单并完成支付。</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 如何修改订单？</h3>
+                <p>订单一旦提交并支付成功，将无法直接修改。如需修改，请联系客服处理。建议在下单前仔细确认商品信息。</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 如何取消订单？</h3>
+                <p>如果订单尚未开始制作，您可以联系客服取消订单。已完成的订单无法取消，但可以申请退款处理。</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 配送时间是多长？</h3>
+                <p>我们承诺在订单确认后30-60分钟内完成配送，具体时间取决于您的地址和当前订单量。您可以在"我的订单"页面查看订单状态。</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 如何收藏商品？</h3>
+                <p>在商品卡片上点击心形图标即可收藏商品。收藏的商品可以在"个人中心"的"我的收藏"中查看。</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 如何修改个人信息？</h3>
+                <p>登录后，点击右上角的用户头像进入"个人中心"，在"个人资料"标签页中可以修改您的个人信息。</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 忘记密码怎么办？</h3>
+                <p>如果您忘记了密码，请联系客服重置密码。我们正在开发密码找回功能，敬请期待。</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> 如何查看订单历史？</h3>
+                <p>登录后，在"我的订单"页面可以查看您的所有历史订单记录，包括订单详情、下单时间、订单金额等信息。</p>
+            </div>
+
+            <div class="contact-info">
+                <h2><i class="fas fa-headset"></i> 需要更多帮助？</h2>
+                <p><i class="fas fa-phone"></i> 客服电话：18659569032</p>
+                <p><i class="fas fa-envelope"></i> 客服邮箱：1204147661@qq.com</p>
+                <p><i class="fas fa-clock"></i> 服务时间：周一至周日 9:00-21:00</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

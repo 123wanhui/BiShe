@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商家管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+        <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-cogs"></i>
+            <span>商家管理系统</span>
+        </div>
+        <nav class="menu">
+            <!--class="{{ 'active' if active_page == 'xxx' }}"页面高亮判断：当前打开哪个页面，对应的菜单就会自动高亮显示  -->
+            <ul>
+                <li><a href="{{ url_for('merchant.userlist') }}" class="{{ 'active' if active_page == 'resource' }}"><i class="fas fa-users"></i><span>用户信息</span></a></li>
+                <li><a href="{{ url_for('merchant.produces') }}" class="{{ 'active' if active_page == 'user' }}"><i class="fas fa-plus-square"></i><span>增加餐品</span></a></li>
+                <li><a href="{{ url_for('merchant.produce_list') }}" class="{{ 'active' if active_page == 'settings' }}"><i class="fas fa-box-open"></i><span>餐品信息</span></a></li>
+                <li><a href="{{ url_for('merchant.category_list') }}" class="{{ 'active' if active_page == 'categories' }}"><i class="fas fa-tags"></i><span>分类管理</span></a></li>
+                <li><a href="{{ url_for('merchant.order_list') }}" class="{{ 'active' if active_page == 'display' }}"><i class="fas fa-list-alt"></i><span>订单信息</span></a></li>
+                <li><a href="{{ url_for('user_center.notifications') }}"><i class="fas fa-bell"></i><span>通知消息</span></a></li>
+
+                <li><a href="{{ url_for('merchant.plot_orders') }}" class="{{ 'active' if active_page == 'plot1' }}"><i class="fas fa-chart-line"></i><span>销售趋势</span></a></li>
+                <li><a href="{{ url_for('merchant.product_stats') }}" class="{{ 'active' if active_page == 'product_stats' }}"><i class="fas fa-chart-bar"></i><span>产品销量</span></a></li>
+                <li><a href="{{ url_for('merchant.image_orders') }}" class="{{ 'active' if active_page == 'image1' }}"><i class="fas fa-cloud"></i><span>热销词云</span></a></li>
+                
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+             <a href="{{ url_for('auth.logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i><span>退出登录</span></a>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- Flashed messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+
+           <!-- ====================== 2. 用户信息（商家资质）页面 ====================== -->
+         <!-- 只有当前页面是「用户信息」时，这个区域才显示 -->
+        <div class="content-page {{ 'active' if active_page == 'resource' }}">
+            <div class="page-header">
+                <h2>用户信息</h2>
+            </div>
+            
+            <!-- 商家资质状态卡片（核心：展示商家自己的审核信息） -->
+           <!-- 如果当前登录的是商家，就展示这个卡片 -->
+            {% if current_merchant %}
+            <div class="card" style="margin-bottom: 20px;">
+                <h3>商家资质状态</h3>
+                 <!-- 弹性布局：左边显示信息，右边显示按钮 -->
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p><strong>商家名称：</strong>{{ current_merchant.real_name }}</p>
+                        <p><strong>联系电话：</strong>{{ current_merchant.phone }}</p>
+                        <p><strong>状态：</strong>
+                              <!-- 状态标签：不同状态显示不同颜色， 已激活 → 绿色， 已拒绝 → 红色，待审核 → 黄色-->
+                            <span style="padding: 4px 12px; border-radius: 4px; font-size: 14px; font-weight: bold;
+                                {% if current_merchant.merchant_status == 'active' %}background: #28a745; color: white;
+                                {% elif current_merchant.merchant_status == 'rejected' %}background: #dc3545; color: white;
+                                {% else %}background: #ffc107; color: #000;{% endif %}">
+                                {% if current_merchant.merchant_status == 'active' %}已激活
+                                {% elif current_merchant.merchant_status == 'rejected' %}已拒绝
+                                {% else %}待审核{% endif %}
+                            </span>
+                        </p>
+                    </div>
+
+                       <!-- ====================== 3. 重新提交审核按钮 ====================== -->
+                    <div>
+                        <!-- 只有资质被【拒绝】时，才显示这个按钮 -->
+                        {% if current_merchant.merchant_status == 'rejected' %}
+                          <!-- 提交表单：重新申请商家资质审核 -->
+                        <form method="POST" action="{{ url_for('merchant.resubmit_merchant_application') }}" onsubmit="return confirm('确定要重新提交商家资质审核吗？')">
+                            <button type="submit" style="background: #17a2b8; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+                                重新提交审核
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card">
+                <table>
+                    <thead>
+                <tr>
+                    <th>用户ID</th>
+                    <th>用户名</th>
+                    <th>手机号</th>
+                    <th>操作</th>
+                </tr>
+                    </thead>
+                    <tbody>
+                {% for u in user %}
+                <tr>
+                    <td>{{ u.user_id }}</td>
+                    <td>{{ u.no }}</td>
+                    <td>{{ u.name }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <form method="POST" action="{{ url_for('merchant.delete_user', user_id=u.user_id) }}" onsubmit="return confirm('确定要删除此用户吗？此操作不可逆！')" style="display: inline;">
+                                <button type="submit" class="btn-delete">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                    </tbody>
+            </table>
+            </div>
+        </div>
+
+       <!-- ====================== 增加餐品页面 ====================== -->
+         <!-- 只有当前页面是「增加餐品」时，这个区域才显示 -->
+        <div class="content-page {{ 'active' if active_page == 'user' }}">
+            <div class="page-header">
+                <h2>增加餐品</h2>
+            </div>
+            <div class="card">
+                 <!-- 产品添加表单
+                     method="post"：提交数据方式（安全，适合新增/修改）
+                     action="/add_product"：提交到后端的添加产品接口
+                    enctype="multipart/form-data"：必须加！用于上传图片/文件，否则图片传不到后端
+                  -->
+                <form method="post" action="/add_product" class="modern-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label">餐品名称</label>
+                        <input type="text" class="form-control" name="produce_name" id="produce_name" placeholder="请输入餐品名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">价格</label>
+                        <input type="number" step="0.01" class="form-control" name="produce_price" placeholder="请输入价格" required>
+                    </div>
+                    <!-- 产品分类下拉选择框 -->
+                    <div class="form-group">
+                        <label class="form-label">分类</label>
+                        <select name="category_id" id="category_id" class="form-control" required>
+                            <option value="">请选择分类</option>
+                            <!-- 循环后端传来的所有商品分类，自动生成下拉选项 -->
+                            {% for cat in all_categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">产品图片</label>
+                        <!-- 文件上传框，accept="image/*" 只允许选择图片，必填 -->
+                        <input type="file" class="form-control" name="produce_image" accept="image/*" required>
+                    </div>
+                    <!-- AI生成描述区域 -->
+                    <div class="form-group">
+                        <label class="form-label">关键词（用于AI生成描述）</label>
+                        <input type="text" class="form-control" id="keywords" placeholder="输入关键词，用逗号分隔，如：鲜嫩,多汁,美味">
+                        <button type="button" class="btn btn-secondary" id="generate_desc_btn" style="margin-top: 8px;">
+                            <i class="fas fa-magic"></i> AI生成描述
+                        </button>
+                        <span id="ai_status" style="margin-left: 10px; display: none;">
+                            <i class="fas fa-spinner fa-spin"></i> 正在生成...
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">商品描述</label>
+                        <textarea class="form-control" id="produce_description" name="produce_description" rows="3" placeholder="请输入商品描述，或点击上方按钮使用AI生成"></textarea>
+                    </div>
+                    <!-- 5. 提交按钮 -->
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">添加产品</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ====================== 餐品信息 管理页面 ====================== -->
+        <!-- 只有侧边栏选中「产品信息」时，这个页面才显示 -->
+        <div class="content-page {{ 'active' if active_page == 'settings' }}">
+            <div class="page-header">
+                <h2>餐品信息</h2>
+            </div>
+            <div class="card">
+                <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>图片</th>
+                        <th>产品名称</th>
+                        <th>分类</th>
+                        <th>价格</th>
+                        <th>描述</th>
+                        <th>审核状态</th>
+                        <th>拒绝原因</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <!-- 表格内容：循环展示商家的所有商品 -->
+                    {% for p in produce %}
+                    <tr class="product-row-{{ p.produce_id }}">
+                         <!-- 商品ID -->
+                        <td>{{ p.produce_id}}</td>
+                         <!-- 商品图片：有图显示商品图，无图显示默认占位图 -->
+                        <td><img src="{{ url_for('static', filename=p.produce_image) if p.produce_image else 'https://placehold.co/60x60/eee/ccc?text=N/A' }}" alt="{{ p.produce_name }}" class="product-thumbnail"></td>
+                        <td>{{ p.produce_name }}</td>  <!-- 商品名称 -->
+                        <td>{{ p.category_name or '未分类' }}</td> <!-- 分类，无分类显示未分类 -->
+                        <td>¥{{ "%.2f"|format(p.produce_price) }}</td> <!-- 价格，保留2位小数 -->
+                        <!-- 商品描述：只显示前30个字，超出显示...，无描述显示无描述 -->
+                        <td style="max-width: 200px; word-wrap: break-word; font-size: 13px;">{{ p.produce_description[:30] if p.produce_description else '无描述' }}{% if p.produce_description and p.produce_description|length > 30 %}...{% endif %}</td>
+                        <!-- 审核状态：不同状态显示不同颜色标签，已上架=绿色，已拒绝=红色，审核中=黄色 -->
+                        <td>
+                            <span class="status-badge" style="padding: 4px 8px; border-radius: 4px; font-size: 12px;
+                                {% if p.audit_status == 'approved' %}background: #28a745; color: white;
+                                {% elif p.audit_status == 'rejected' %}background: #dc3545; color: white;
+                                {% else %}background: #ffc107; color: #000;{% endif %}">
+                                {% if p.audit_status == 'approved' %}已上架
+                                {% elif p.audit_status == 'rejected' %}已拒绝
+                                {% else %}审核中{% endif %}
+                            </span>
+                        </td>
+                           <!-- 拒绝原因：只有审核拒绝时才显示，否则显示- -->
+                        <td style="max-width: 200px; word-wrap: break-word; font-size: 13px;">{{ p.audit_reason if p.audit_status == 'rejected' and p.audit_reason else '-' }}</td>
+                        <!-- 操作按钮组 -->
+                        <td>
+                            <div class="btn-group">
+                                <!-- 编辑按钮：点击展开编辑表单 -->
+                                <button type="button" class="btn-edit" onclick="showEditForm('product-{{p.produce_id}}')">编辑</button>
+                                <!-- 重新提交审核：只有审核被拒绝时才显示这个按钮 -->
+                                {% if p.audit_status == 'rejected' %}
+                                <form method="POST" action="{{ url_for('merchant.resubmit_product_application', product_id=p.produce_id) }}" onsubmit="return confirm('确定要重新提交审核吗？')" style="display: inline;">
+                                    <button type="submit" class="btn-resubmit">重新提交审核</button>
+                                </form>
+                                {% endif %}
+                                <!-- 删除按钮：点击弹出确认框，删除商品 -->
+                                <form method="POST" action="{{ url_for('merchant.delete_product', product_id=p.produce_id) }}" onsubmit="return confirm('确定要删除此产品吗？此操作不可逆！')" style="display: inline;">
+                                    <button type="submit" class="btn-delete">删除</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                 <!-- ====================== 隐藏的编辑表单（点击编辑展开） ====================== -->
+                    <tr id="edit-form-product-{{p.produce_id}}" class="edit-form-row" style="display: none;">
+                        <td colspan="8">
+                            <!-- 编辑商品表单：提交修改商品信息 -->
+                            <form method="POST" action="{{ url_for('merchant.edit_product') }}" class="edit-form" enctype="multipart/form-data">
+                                 <!-- 隐藏的商品ID，后端用来识别修改哪个商品 -->
+                                <input type="hidden" name="product_id" value="{{p.produce_id}}">
+                                <h4>编辑产品 #{{p.produce_id}}</h4>
+                                  <!-- 编辑表单网格布局 -->
+                                <div class="edit-form-grid">
+                                    <div class="form-group"><label>产品名称</label><input type="text" name="produce_name" value="{{p.produce_name}}" required></div>
+                                    <div class="form-group"><label>价格</label><input type="number" step="0.01" name="produce_price" value="{{p.produce_price}}" required></div>
+                                     <!-- 分类下拉框：自动选中商品当前分类 -->
+                                    <div class="form-group">
+                                        <label>分类</label>
+                                        <select name="category_id" required>
+                                            <option value="">请选择分类</option>
+                                            {% for cat in all_categories %}
+                                                <option value="{{ cat.id }}" {% if cat.id == p.category_id %}selected{% endif %}>{{ cat.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                     <!-- 商品描述输入框 -->
+                                    <div class="form-group">
+                                        <label>商品描述</label>
+                                        <textarea name="produce_description" rows="3" placeholder="请输入商品描述">{{ p.produce_description or '' }}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>当前图片</label>
+                                        <img src="{{ url_for('static', filename=p.produce_image) if p.produce_image else 'https://placehold.co/60x60/eee/ccc?text=N/A' }}" class="product-thumbnail" style="margin-bottom: 10px;">
+                                        <label>替换图片 (可选)</label>
+                                        <input type="file" name="produce_image" accept="image/*">
+                                    </div>
+                                </div>
+                                <div class="edit-form-buttons">
+                                    <button type="submit" class="btn-save">保存</button>
+                                    <button type="button" class="btn-cancel" onclick="hideEditForm('product-{{p.produce_id}}')">取消</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+
+       <!-- ====================== 分类管理 ====================== -->
+        <div class="content-page {{ 'active' if active_page == 'categories' }}">
+            <div class="page-header">
+                <h2>分类管理</h2>
+            </div>
+            <div class="card">
+                <h3>添加新分类</h3>
+                <form method="post" action="{{ url_for('merchant.add_category') }}" class="modern-form">
+                    <div class="form-group">
+                        <label class="form-label">分类名称</label>
+                        <input type="text" class="form-control" name="category_name" placeholder="输入新分类的名称" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">添加分类</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card">
+                <h3>现有分类</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>分类名称</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                        <tr id="cat-row-{{cat.id}}">
+                            <td>{{ cat.id }}</td>
+                            <td>{{ cat.name }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <button type="button" class="btn-edit" onclick="showEditForm('cat-{{cat.id}}')">编辑</button>
+                                    <form method="POST" action="{{ url_for('merchant.delete_category', category_id=cat.id) }}" onsubmit="return confirm('确定删除这个分类吗?')" style="display: inline;">
+                                        <button type="submit" class="btn-delete">删除</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- 1. 表格行：编辑分类的表单行，默认隐藏 -->
+                        <!-- id唯一标识这个分类的编辑框，class对应JS里的选择器，style="display: none" 默认隐藏 -->
+                        <tr id="edit-form-cat-{{cat.id}}" class="edit-form-row" style="display: none;">
+                            <!-- 跨3列显示-->
+                            <td colspan="3">
+                                  <!-- 3. 表单：提交到「编辑分类」的后端接口 -->
+                                <form method="POST" action="{{ url_for('merchant.edit_category') }}" class="edit-form">
+                                      <!-- 4. 隐藏框：存放分类ID，后端用来知道改哪个分类（用户看不见） -->
+                                    <input type="hidden" name="category_id" value="{{cat.id}}">
+                                     <!-- 5. 表单布局：输入框 + 保存按钮 + 取消按钮 横向排列 -->
+                                    <div class="edit-form-grid" style="grid-template-columns: 1fr auto auto;">
+                                         <!-- 6. 输入框：默认显示当前分类的名字，可修改 -->
+                                        <div class="form-group">
+                                            <input type="text" name="category_name" value="{{cat.name}}" required>
+                                        </div>
+                                        <!-- 7. 保存按钮：提交表单，修改分类名称 -->
+                                        <button type="submit" class="btn-save">保存</button>
+                                        <!-- 8. 取消按钮：点击调用JS，隐藏这个编辑框 -->
+                                        <button type="button" class="btn-cancel" onclick="hideEditForm('cat-{{cat.id}}')">取消</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+     <!-- ====================== 订单信息 ====================== -->
+        <div class="content-page {{ 'active' if active_page == 'display' }}">
+            <div class="page-header">
+                <h2>订单信息</h2>
+            </div>
+            <div class="search-bar">
+                <form method="POST" action="/orderinfo">
+                    <input type="text" name="find_item" class="search-input" placeholder="输入订单ID、用户或产品名...">
+                    <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+            <div class="card">
+                <table>
+                <thead>
+                    <tr>
+                        <th>订单ID</th>
+                        <th>用户昵称</th>
+                        <th>姓名</th>
+                        <th>电话</th>
+                        <th>收货地址</th>
+                        <th>产品图片</th>
+                        <th>产品</th>
+                        <th>单价</th>
+                        <th>购买时间</th>
+                        <th>数量</th>
+                        <th>总额</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                        <tr class="order-row">
+                        <td>{{ o.order_id }}</td>
+                        <td>{{ o.user_info.user_name if o.user_info else '' }}</td>
+                        <td>{{ o.receiver_name if o.receiver_name else (o.user_info.real_name if o.user_info else '') }}</td>
+                        <td>{{ o.receiver_phone if o.receiver_phone else (o.user_info.phone if o.user_info else '') }}</td>
+                        <td style="max-width: 200px; word-wrap: break-word; font-size: 13px;">{{ o.delivery_address if o.delivery_address else '未填写地址' }}</td>
+                        <td><img src="{{ url_for('static', filename=o.produce_image) if o.produce_image else 'https://placehold.co/60x60/eee/ccc?text=N/A' }}" alt="{{ o.order_name }}" class="product-thumbnail"></td>
+                        <td>{{ o.order_name }}</td>
+                        <td>¥{{ "%.2f"|format(o.order_price) }}</td>
+                        <td>{{ o.order_time }}</td>
+                        <td>{{ o.quantity }}</td>
+                        <td>¥{{ "%.2f"|format(o.order_price * o.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        </div>
+
+        <!-- 折线图 -->
+        <div class="content-page {{ 'active' if active_page == 'plot1' }}">
+            <div class="page-header"><h2>销售趋势图</h2></div>
+            <div class="card chart-container">
+                {% if plot_url %}
+                <img src="data:image/png;base64,{{ plot_url }}" alt="销售趋势图">
+                {% else %}
+                <p>没有可用的图表数据。</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 统计图-->
+        <div class="content-page {{ 'active' if active_page == 'product_stats' }}">
+            <div class="page-header"><h2>产品销量统计</h2></div>
+            <div class="card chart-container">
+                <!--如果是产品统计图片-后端传过来的-->
+                {% if product_stats_url %}
+                <img src="data:image/png;base64,{{ product_stats_url }}" alt="产品销量统计图">
+                {% else %}
+                <p>没有可用的图表数据。</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!--词云图-->
+        <div class="content-page {{ 'active' if active_page == 'image1' }}">
+            <div class="page-header"><h2>热销产品词云</h2></div>
+            <div class="card chart-container">
+                {% if wordcloud_img %}
+                <img src="{{ url_for('static', filename=wordcloud_img.replace('static/', '')) }}" alt="商品销量词云图">
+                {% else %}
+                <p>没有可用的词云图。</p>
+                {% endif %}
+            </div>
+        </div>
+
+        
+
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/managerPage.js') }}"></script>
+</body>
+</html>
+

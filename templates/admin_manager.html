@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+            <span>管理员系统</span>
+        </div>
+        <nav class="menu">
+            <ul>
+                <li><a href="{{ url_for('admin_manager.dashboard') }}" class="{{ 'active' if active_page == 'dashboard' }}"><i class="fas fa-tachometer-alt"></i><span>仪表板</span></a></li>
+                <li><a href="{{ url_for('admin_manager.merchant_audit') }}" class="{{ 'active' if active_page == 'merchant_audit' }}"><i class="fas fa-store"></i><span>商家资质审核</span></a></li>
+                <li><a href="{{ url_for('admin_manager.product_audit') }}" class="{{ 'active' if active_page == 'product_audit' }}"><i class="fas fa-box"></i><span>商品审核</span></a></li>
+                <li><a href="{{ url_for('admin_manager.user_audit') }}" class="{{ 'active' if active_page == 'user_audit' }}"><i class="fas fa-users"></i><span>用户信息审核</span></a></li>
+                <li><a href="{{ url_for('admin_manager.merchant_interaction') }}" class="{{ 'active' if active_page == 'merchant_interaction' }}"><i class="fas fa-comments"></i><span>商家交互</span></a></li>
+                <li><a href="{{ url_for('admin_manager.audit_records') }}" class="{{ 'active' if active_page == 'audit_records' }}"><i class="fas fa-history"></i><span>审核记录</span></a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i><span>退出登录</span></a>
+        </div>
+    </div>
+
+    <div class="content-area" style="padding-top: 30px;">
+        <!-- Flashed messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages" style="margin-bottom: 20px;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- 仪表板 -->
+        {% if active_page == 'dashboard' %}
+        <div class="content-page active">
+            <div class="page-header">
+                <h2>管理员仪表板</h2>
+            </div>
+            <div class="card-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <div class="card-body">
+                        <h3 style="margin: 0 0 10px 0; font-size: 18px;">待审核商家</h3>
+                        <p style="font-size: 36px; font-weight: bold; margin: 0;">{{ pending_merchants }}</p>
+                        <a href="{{ url_for('admin_manager.merchant_audit') }}" style="color: white; text-decoration: underline; margin-top: 10px; display: block;">查看详情 →</a>
+                    </div>
+                </div>
+                <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                    <div class="card-body">
+                        <h3 style="margin: 0 0 10px 0; font-size: 18px;">待审核商品</h3>
+                        <p style="font-size: 36px; font-weight: bold; margin: 0;">{{ pending_products }}</p>
+                        <a href="{{ url_for('admin_manager.product_audit') }}" style="color: white; text-decoration: underline; margin-top: 10px; display: block;">查看详情 →</a>
+                    </div>
+                </div>
+                <div class="card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+                    <div class="card-body">
+                        <h3 style="margin: 0 0 10px 0; font-size: 18px;">待审核用户</h3>
+                        <p style="font-size: 36px; font-weight: bold; margin: 0;">{{ pending_users }}</p>
+                        <a href="{{ url_for('admin_manager.user_audit') }}" style="color: white; text-decoration: underline; margin-top: 10px; display: block;">查看详情 →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 商家资质审核 -->
+        <!-- 只有当前页面是【商家资质审核】时，才显示这部分内容 -->
+        {% if active_page == 'merchant_audit' %}
+        <div class="content-page active">
+            <div class="page-header">
+                <h2>商家资质审核</h2>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>用户ID</th>
+                            <th>用户名</th>
+                            <th>真实姓名</th>
+                            <th>邮箱</th>
+                            <th>手机号</th>
+                            <th>性别</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for merchant in merchants %}
+                        <tr>
+                            <td>{{ merchant.user_id }}</td>
+                            <td>{{ merchant.username }}</td>
+                            <td>{{ merchant.real_name }}</td>
+                            <td>{{ merchant.email }}</td>
+                            <td>{{ merchant.phone }}</td>
+                            <td>{{ '男' if merchant.gender == '1' else '女' if merchant.gender == '0' else '未知' }}</td>
+                            <td>
+                                <!--active=绿色、rejected=红色、pending黄色-->
+                                <span class="status-badge" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; 
+                                    {% if merchant.status == 'active' %}background: #28a745; color: white;
+                                    {% elif merchant.status == 'rejected' %}background: #dc3545; color: white;
+                                    {% else %}background: #ffc107; color: #000;{% endif %}">
+                                    {% if merchant.status == 'active' %}已激活
+                                    {% elif merchant.status == 'rejected' %}已拒绝
+                                    {% else %}待审核{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <!-- =================【通过按钮】：不是已激活就显示 =======================-->
+                                    {% if merchant.status != 'active' %}
+                                    <!-- 自动生成后端审核通过的接口地址，并把当前商家的 ID 传给后端-->
+                                    <form method="POST" action="{{ url_for('admin_manager.approve_merchant', user_id=merchant.user_id) }}" style="display: inline;">
+                                        <button type="submit" class="btn-edit" style="background: #28a745; color: white;">通过</button>
+                                    </form>
+                                    {% endif %}
+                                    <!-- ====================【拒绝按钮】：不是已拒绝就显示 =====================-->
+                                    {% if merchant.status != 'rejected' %}
+                                    <!-- 拒绝按钮：点击后不直接提交，而是弹出【填写拒绝原因】的表单 -->
+                                    <!-- 点击触发JS函数：显示对应商家的拒绝原因输入框 -->
+                                     <!-- 传入商家ID，精准找到当前商家的拒绝表单 ，merchant-全文字前缀，区分类型，避免混淆-->
+                                    <button type="button" class="btn-delete" onclick="showRejectForm('merchant-{{merchant.user_id}}')">拒绝</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+
+                                <!-- 这是【商家拒绝原因的填写表单】，默认隐藏，点击拒绝按钮才显示 -->
+                                <!-- 唯一ID：区分每个商家的表单，避免混乱；display: none 表示默认隐藏 -->
+                        <tr id="reject-form-merchant-{{merchant.user_id}}" class="edit-form-row" style="display: none;">
+                             <!-- 合并7列表格列，让表单占满整行，页面更美观 -->
+                            <td colspan="7">
+                                  <!-- 提交拒绝请求的表单：POST方式，调用后端的拒绝商家函数，携带当前商家ID -->
+                                <form method="POST" action="{{ url_for('admin_manager.reject_merchant', user_id=merchant.user_id) }}" class="edit-form">
+                                    <h4>拒绝商家资质</h4>
+                                    <!-- 表单区域：拒绝原因输入框 -->
+                                    <div class="form-group">
+                                        <label>拒绝原因</label>
+                                          <!-- 多行输入框：name="reason" 后端靠这个名字获取填写的原因，required 表示必须填写 -->
+                                        <textarea name="reason" rows="3" required style="width: 100%; padding: 8px;"></textarea>
+                                    </div>
+                                     <!-- 按钮区域 -->
+                                    <div class="edit-form-buttons">
+                                          <!-- 确认拒绝按钮：点击提交表单，执行拒绝商家的操作 -->
+                                        <button type="submit" class="btn-save" style="background: #dc3545;">确认拒绝</button>
+                                        <!-- 取消按钮：点击调用JS函数，隐藏当前表单，不做任何操作 -->
+                                        <button type="button" class="btn-cancel" onclick="hideRejectForm('merchant-{{merchant.user_id}}')">取消</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 商品审核 -->
+        {% if active_page == 'product_audit' %}
+        <div class="content-page active">
+            <div class="page-header">
+                <h2>商品审核</h2>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品ID</th>
+                            <th>图片</th>
+                            <th>商品名称</th>
+                            <th>分类</th>
+                            <th>价格</th>
+                            <th>描述</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.produce_id }}</td>
+                            <td><img src="{{ url_for('static', filename=product.produce_image) if product.produce_image else 'https://placehold.co/60x60/eee/ccc?text=N/A' }}" alt="{{ product.produce_name }}" class="product-thumbnail"></td>
+                            <td>{{ product.produce_name }}</td>
+                            <td>{{ product.category_name }}</td>
+                            <td>¥{{ "%.2f"|format(product.produce_price) }}</td>
+                            <td style="max-width: 200px; word-wrap: break-word;">{{ product.produce_description[:50] if product.produce_description else '无描述' }}{% if product.produce_description and product.produce_description|length > 50 %}...{% endif %}</td>
+                            <td>
+                                <span class="status-badge" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; 
+                                    {% if product.status == 'approved' %}background: #28a745; color: white;
+                                    {% elif product.status == 'rejected' %}background: #dc3545; color: white;
+                                    {% else %}background: #ffc107; color: #000;{% endif %}">
+                                    {% if product.status == 'approved' %}已上架
+                                    {% elif product.status == 'rejected' %}已拒绝
+                                    {% else %}审核中{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    {% if product.status != 'approved' %}
+                                    <form method="POST" action="{{ url_for('admin_manager.approve_product', product_id=product.produce_id) }}" style="display: inline;">
+                                        <button type="submit" class="btn-edit" style="background: #28a745; color: white;">通过</button>
+                                    </form>
+                                    {% endif %}
+                                    {% if product.status != 'rejected' %}
+                                    <button type="button" class="btn-delete" onclick="showRejectForm('product-{{product.produce_id}}')">拒绝</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="reject-form-product-{{product.produce_id}}" class="edit-form-row" style="display: none;">
+                            <td colspan="8">
+                                <form method="POST" action="{{ url_for('admin_manager.reject_product', product_id=product.produce_id) }}" class="edit-form">
+                                    <h4>拒绝商品</h4>
+                                    <div class="form-group">
+                                        <label>拒绝原因</label>
+                                        <textarea name="reason" rows="3" required style="width: 100%; padding: 8px;"></textarea>
+                                    </div>
+                                    <div class="edit-form-buttons">
+                                        <button type="submit" class="btn-save" style="background: #dc3545;">确认拒绝</button>
+                                        <button type="button" class="btn-cancel" onclick="hideRejectForm('product-{{product.produce_id}}')">取消</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 用户信息审核 -->
+        {% if active_page == 'user_audit' %}
+        <div class="content-page active">
+            <div class="page-header">
+                <h2>用户信息审核</h2>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>用户ID</th>
+                            <th>头像</th>
+                            <th>用户名</th>
+                            <th>真实姓名</th>
+                            <th>邮箱</th>
+                            <th>手机号</th>
+                            <th>性别</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.user_id }}</td>
+                            <td>
+                                {% if user.avatar_url %}
+                                    <img src="{{ url_for('static', filename=user.avatar_url) }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #ddd; display: flex; align-items: center; justify-content: center;">{{ user.username[0] }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.real_name }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.phone }}</td>
+                            <td>{{ user.gender }}</td>
+                            <td>
+                                <span class="status-badge" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; 
+                                    {% if user.status == 'approved' %}background: #28a745; color: white;
+                                    {% elif user.status == 'rejected' %}background: #dc3545; color: white;
+                                    {% else %}background: #ffc107; color: #000;{% endif %}">
+                                    {% if user.status == 'approved' %}已认证
+                                    {% elif user.status == 'rejected' %}审核不通过
+                                    {% else %}待审核{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    {% if user.status != 'approved' %}
+                                    <form method="POST" action="{{ url_for('admin_manager.approve_user', user_id=user.user_id) }}" style="display: inline;">
+                                        <button type="submit" class="btn-edit" style="background: #28a745; color: white;">通过</button>
+                                    </form>
+                                    {% endif %}
+                                    {% if user.status != 'rejected' %}
+                                    <button type="button" class="btn-delete" onclick="showRejectForm('user-{{user.user_id}}')">拒绝</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="reject-form-user-{{user.user_id}}" class="edit-form-row" style="display: none;">
+                            <td colspan="8">
+                                <form method="POST" action="{{ url_for('admin_manager.reject_user', user_id=user.user_id) }}" class="edit-form">
+                                    <h4>拒绝用户信息</h4>
+                                    <div class="form-group">
+                                        <label>拒绝原因</label>
+                                        <textarea name="reason" rows="3" required style="width: 100%; padding: 8px;"></textarea>
+                                    </div>
+                                    <div class="edit-form-buttons">
+                                        <button type="submit" class="btn-save" style="background: #dc3545;">确认拒绝</button>
+                                        <button type="button" class="btn-cancel" onclick="hideRejectForm('user-{{user.user_id}}')">取消</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 商家交互 -->
+        {% if active_page == 'merchant_interaction' %}
+        <div class="content-page active">
+            <div class="page-header">
+                <h2>商家交互</h2>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>用户ID</th>
+                            <th>用户名</th>
+                            <th>真实姓名</th>
+                            <th>邮箱</th>
+                            <th>手机号</th>
+                            <th>商品数量</th>
+                            <th>订单数量</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for merchant in merchants %}
+                        <tr>
+                            <td>{{ merchant.user_id }}</td>
+                            <td>{{ merchant.username }}</td>
+                            <td>{{ merchant.real_name }}</td>
+                            <td>{{ merchant.email }}</td>
+                            <td>{{ merchant.phone }}</td>
+                            <td>{{ merchant.product_count }}</td>
+                            <td>{{ merchant.order_count }}</td>
+                            <td>
+                                <div class="btn-group">
+                                     <!-- 1. 邮件联系按钮 -->
+                                  <!-- 点击后：自动打开电脑/手机的邮箱软件，发送邮件给商家 -->
+                                    <a href="mailto:{{ merchant.email }}" class="btn-edit" style="text-decoration: none; display: inline-block; padding: 5px 10px;">
+                                        <i class="fas fa-envelope"></i> 联系
+                                    </a>
+                                    <a href="tel:{{ merchant.phone }}" class="btn-edit" style="text-decoration: none; display: inline-block; padding: 5px 10px; background: #17a2b8;">
+                                        <i class="fas fa-phone"></i> 电话
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 审核记录 -->
+        {% if active_page == 'audit_records' %}
+        <div class="content-page active">
+            <div class="page-header" style="margin-top: 0;">
+                <h2>审核记录</h2>
+                <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{{ url_for('admin_manager.audit_records', type='all') }}" 
+                       class="btn-edit" style="{% if audit_type == 'all' %}background: #007bff; color: white;{% endif %}">全部</a>
+                    <a href="{{ url_for('admin_manager.audit_records', type='merchant') }}" 
+                       class="btn-edit" style="{% if audit_type == 'merchant' %}background: #007bff; color: white;{% endif %}">商家</a>
+                    <a href="{{ url_for('admin_manager.audit_records', type='product') }}" 
+                       class="btn-edit" style="{% if audit_type == 'product' %}background: #007bff; color: white;{% endif %}">商品</a>
+                    <a href="{{ url_for('admin_manager.audit_records', type='user') }}" 
+                       class="btn-edit" style="{% if audit_type == 'user' %}background: #007bff; color: white;{% endif %}">用户</a>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 20px; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 0; min-width: 800px;">
+                    <thead style="position: sticky; top: 0; background: #f8f9fa; z-index: 10;">
+                        <tr>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; background: #f8f9fa; white-space: nowrap;">审核ID</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; background: #f8f9fa; white-space: nowrap;">审核类型</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; background: #f8f9fa; white-space: nowrap;">目标ID</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; background: #f8f9fa; white-space: nowrap;">审核结果</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; background: #f8f9fa; white-space: nowrap;">拒绝原因</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; background: #f8f9fa; white-space: nowrap;">审核员</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; background: #f8f9fa; white-space: nowrap;">审核时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in audit_records %}
+                        <tr style="border-bottom: 1px solid #dee2e6;">
+                            <td style="padding: 12px;">{{ record.audit_id }}</td>
+                            <td style="padding: 12px;">
+                                {% if record.audit_type == 'merchant' %}商家资质
+                                {% elif record.audit_type == 'product' %}商品
+                                {% elif record.audit_type == 'user' %}用户信息
+                                {% else %}{{ record.audit_type }}{% endif %}
+                            </td>
+                            <td style="padding: 12px;">{{ record.target_id }}</td>
+                            <td style="padding: 12px;">
+                                <span class="status-badge" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; 
+                                    {% if record.audit_result == 'approved' %}background: #28a745; color: white;
+                                    {% else %}background: #dc3545; color: white;{% endif %}">
+                                    {% if record.audit_result == 'approved' %}通过
+                                    {% else %}拒绝{% endif %}
+                                </span>
+                            </td>
+                            <td style="padding: 12px; max-width: 200px; word-wrap: break-word;">{{ record.audit_reason or '-' }}</td>
+                            <td style="padding: 12px;">{{ record.auditor_name or '系统' }}</td>
+                            <td style="padding: 12px;">{{ record.audit_time }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if not audit_records %}
+                        <tr>
+                            <td colspan="7" style="padding: 40px; text-align: center; color: #999;">暂无审核记录</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        function showRejectForm(id) {
+            document.getElementById('reject-form-' + id).style.display = 'table-row';
+        }
+        function hideRejectForm(id) {
+            document.getElementById('reject-form-' + id).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地址管理</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/addresses.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <nav class="main-nav">
+                <div class="nav-left">
+                    <a href="{{ url_for('home.home') }}" class="nav-link">首页</a>
+                    <a href="{{ url_for('products.products') }}" class="nav-link">美食分类</a>
+                    <a href="{{ url_for('cart.cart') }}" class="nav-link">我的购物车</a>
+                    <a href="{{ url_for('orders.my_orders') }}" class="nav-link">我的订单</a>
+                    <a href="{{ url_for('home.problem') }}" class="nav-link">常见问题</a>
+                </div>
+            </nav>
+        </header>
+
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-map-marker-alt"></i>
+                地址管理
+            </h1>
+            <!--点击按钮就弹出添加地址的弹窗-->
+            <button class="btn-add-address" onclick="showAddModal()">
+                <i class="fas fa-plus"></i>
+                添加新地址
+            </button>
+        </div>
+
+    <!-- 1. 如果用户有地址 → 循环展示所有地址卡片 -->
+        {% if addresses %}
+        <div class="addresses-grid">
+            {% for address in addresses %}
+              <!-- 单个地址卡片：默认地址会高亮，点击卡片时选择该地址。 -->
+             <!-- 地址id来确认地址 ，cursor: pointer：鼠标移到这个位置，光标变成手的样式-->
+            <div class="address-card {% if address.is_default %}default{% endif %}"
+                 onclick="selectAddress({{ address.address_id }})"
+                 style="cursor: pointer; position: relative;">
+
+                <div class="address-header">
+                    <div class="address-receiver">
+                        <span class="receiver-name">{{ address.receiver_name }}</span> <!-- 收货人 -->
+                        <span class="receiver-phone">{{ address.receiver_phone }}</span><!-- 联系电话 -->
+                    </div>
+                     <!-- 如果是默认地址，显示「默认地址」小标签 -->
+                    {% if address.is_default %}
+                    <span class="default-badge">默认地址</span>
+                    {% endif %}
+                </div>
+
+                 <!-- 地址详情：完整的收货地址（省市区+街道） -->
+                <div class="address-content">
+                    {{ address.full_address }}
+                </div>
+
+                 <!-- 地址操作栏：设为默认、编辑、删除 -->
+                <div class="address-actions" onclick="event.stopPropagation();">
+                    <!-- 非默认地址：显示【设为默认】按钮 -->
+                    {% if not address.is_default %}
+                    <form method="POST" action="{{ url_for('addresses.set_default_address', address_id=address.address_id) }}" style="flex: 1;" onsubmit="event.stopPropagation();">
+                        <button type="submit" class="btn-action btn-set-default">
+                            <i class="fas fa-star"></i> 设为默认
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- 【编辑】按钮：点击弹出编辑地址的弹窗 -->
+                    <button class="btn-action btn-edit" onclick="event.stopPropagation(); showEditModal({{ address.address_id }}, '{{ address.receiver_name }}', '{{ address.receiver_phone }}', '{{ address.province }}', '{{ address.city }}', '{{ address.district }}', '{{ address.street }}', '{{ address.detail_address }}', {{ 1 if address.is_default else 0 }})">
+                        <i class="fas fa-edit"></i> 编辑
+                    </button>
+
+                    <!-- 【删除】按钮：点击弹出确认框，确认后删除地址 -->
+                    <form method="POST" action="{{ url_for('addresses.delete_address', address_id=address.address_id) }}"
+                          onsubmit="event.stopPropagation(); return confirm('确定要删除这个地址吗？')" style="flex: 1;">
+                        <button type="submit" class="btn-action btn-delete">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 【确定选择】按钮：从购物车跳过来的，点这个返回购物车并选中该地址 -->
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0;">
+                    <button onclick="event.stopPropagation(); selectAddress({{ address.address_id }})"
+                            class="btn-action"
+                            style="width: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer;">
+                        <i class="fas fa-check"></i> 确定选择
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- 2. 如果用户没有任何地址 → 显示空状态 -->
+        <div class="empty-state">
+            <i class="fas fa-map-marker-alt"></i>
+            <p>您还没有添加任何收货地址
+                 <!-- 按钮：点击弹出添加地址弹窗 -->
+            <button class="btn-add-address" onclick="showAddModal()">
+                <i class="fas fa-plus"></i>
+                添加第一个地址
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 添加/编辑地址弹窗 -->
+    <div id="addressModal" class="modal">
+        <div class="modal-content">
+
+            <!-- 弹窗标题：添加/编辑地址 -->
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">添加地址</h2>
+                <button class="btn-close" onclick="closeModal()"> <!-- 点×关闭弹窗 -->
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- 隐藏的输入框（用户看不见，后台专用）-->
+            <form id="addressForm" method="POST" action="">
+                   <!-- address_id：编辑地址时，标记要改的是哪个地址-->
+                  <!-- redirect_to：保存后自动跳回（购物车 / 地址管理页）-->
+                <input type="hidden" name="address_id" id="editAddressId">
+                <input type="hidden" name="redirect_to" id="redirectTo" value="addresses_page">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            收货人姓名 <span class="required">*</span>
+                        </label>
+                        <input type="text" name="receiver_name" id="receiverName" class="form-control" 
+                               placeholder="请输入收货人姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            联系电话 <span class="required">*</span>
+                        </label>
+                        <input type="tel" name="receiver_phone" id="receiverPhone" class="form-control" 
+                               placeholder="请输入联系电话" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">省份</label>
+                        <input type="text" name="province" id="province" class="form-control" 
+                               placeholder="如：福建省">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">城市</label>
+                        <input type="text" name="city" id="city" class="form-control" 
+                               placeholder="如：厦门市">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">区/县</label>
+                        <input type="text" name="district" id="district" class="form-control" 
+                               placeholder="如：思明区">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            街道/路 <span class="required">*</span>
+                        </label>
+                        <input type="text" name="street" id="street" class="form-control" 
+                               placeholder="如：大学路" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">详细地址</label>
+                    <input type="text" name="detail_address" id="detailAddress" class="form-control" 
+                           placeholder="如：XX号XX室">
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <!--checkbox，复选框-->
+                        <input type="checkbox" name="is_default" id="isDefault" value="1">
+                        <label for="isDefault" style="cursor: pointer; color: #374151;">
+                            设为默认地址
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <!-- 关闭，不保存 -->
+                    <button type="button" class="btn-cancel" onclick="closeModal()">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                     <!-- 保存地址到数据库 -->
+                    <button type="submit" class="btn-submit" id="submitAddressBtn">
+                        <i class="fas fa-check"></i> 确定保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 设置全局变量供JS文件使用
+        const addAddressUrl = '{{ url_for("addresses.add_address") }}';
+        const editAddressUrl = '{{ url_for("addresses.edit_address", address_id=0) }}';
+        const cartUrl = '{{ url_for("cart.cart") }}';
+    </script>
+    <script src="{{ url_for('static', filename='js/addresses.js') }}"></script>
+</body>
+</html>
+

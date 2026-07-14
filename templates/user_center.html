@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_center.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="{{ url_for('static', filename='js/user_center.js') }}"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <nav class="main-nav">
+                <div class="nav-left">
+                    <a href="{{ url_for('home.home') }}" class="nav-link">首页</a>
+                    <a href="{{ url_for('products.products') }}" class="nav-link">美食分类</a>
+                    <a href="{{ url_for('cart.cart') }}" class="nav-link">我的购物车</a>
+                    <a href="{{ url_for('orders.my_orders') }}" class="nav-link">我的订单</a>
+                    <a href="{{ url_for('home.problem') }}" class="nav-link">常见问题</a>
+                </div>
+                <div class="nav-right">
+                    <form class="search-box" method="GET" action="{{ url_for('products.products') }}">
+                        <input type="text" name="search_query" placeholder="请输入搜索商品名称" value="{{ request.args.get('search_query', '') }}">
+                        <button type="submit">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </form>
+                    <div style="margin-left: 20px; display: flex; align-items: center; gap: 15px;">
+                        <a href="{{ url_for('user_center.user_center') }}" class="user-center-icon" style="text-decoration: none; color: #555; font-size: 22px;">
+                            {% if current_user_avatar %}
+                                <img src="{{ url_for('static', filename=current_user_avatar) }}" class="navbar-avatar">
+                            {% else %}
+                                <i class="fas fa-user-circle"></i>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('cart.cart') }}" class="cart-icon" style="text-decoration: none; color: #555; position: relative;">
+                            <i class="fas fa-shopping-cart"></i>
+                            {% if cart_total_quantity > 0 %}
+                            <span class="cart-count">{{ cart_total_quantity }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="user-center-page">
+            <div class="page-title-section">
+                <h2>Hi, {{ user.username }}!</h2>
+                <p>欢迎来到您的个人中心，在这里管理您的信息和收藏。</p>
+            </div>
+
+            
+
+            <div class="user-center-content">
+                <aside class="user-center-nav">
+                    <a href="#profile" class="nav-link active" data-target="profile"><i class="fas fa-user-circle"></i> 个人资料</a>
+                    <a href="#orders" class="nav-link" data-target="orders"><i class="fas fa-receipt"></i> 我的订单</a>
+                    <a href="#favorites" class="nav-link" data-target="favorites"><i class="fas fa-heart"></i> 我的收藏</a>
+                    <a href="#addresses" class="nav-link" data-target="addresses"><i class="fas fa-map-marker-alt"></i> 地址管理</a>
+                    <a href="#notifications" class="nav-link" data-target="notifications">
+                        <i class="fas fa-bell"></i> 消息通知
+                        {% if unread_count and unread_count > 0 %}
+                        <span style="background: #dc3545; color: white; padding: 2px 6px; border-radius: 10px; font-size: 11px; margin-left: 5px;">{{ unread_count }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="#security" class="nav-link" data-target="security"><i class="fas fa-shield-alt"></i> 安全设置</a>
+                </aside>
+
+                <main class="user-center-main">
+                    <!-- Profile Content -->
+                    <div id="profile" class="content-panel active">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-user-edit"></i> 账号信息</h3>
+                                {% if user.status %}
+                                <div style="margin-top: 10px;">
+                                    <span class="status-badge" style="padding: 6px 12px; border-radius: 4px; font-size: 14px; 
+                                        {% if user.status == 'approved' %}background: #28a745; color: white;
+                                        {% elif user.status == 'rejected' %}background: #dc3545; color: white;
+                                        {% else %}background: #ffc107; color: #000;{% endif %}">
+                                        认证状态：{% if user.status == 'approved' %}已认证
+                                        {% elif user.status == 'rejected' %}审核不通过
+                                        {% else %}待审核{% endif %}
+                                    </span>
+                                    {% if user.status != 'approved' %}
+                                    <p style="margin-top: 8px; color: #666; font-size: 13px;">
+                                        {% if user.status == 'rejected' %}
+                                        您的实名认证审核未通过，请查看消息通知了解拒绝原因并重新提交。
+                                        {% else %}
+                                        您的实名认证正在审核中，审核通过后可解锁下单支付、评价等功能。
+                                        {% endif %}
+                                    </p>
+                                    {% if user.status == 'rejected' %}
+                                    <form method="POST" action="{{ url_for('user_center.resubmit_user_audit') }}" style="margin-top: 12px;" onsubmit="return confirm('确定要重新提交实名认证审核吗？');">
+                                        <button type="submit" style="background: #17a2b8; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px;">
+                                            <i class="fas fa-redo"></i> 重新提交审核
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body user-info-card" style="display: flex; align-items: flex-start; justify-content: space-between;">
+                                <div class="avatar-section">
+                                    <img src="{{ url_for('static', filename=user.avatar_url) if user.avatar_url else 'https://placehold.co/100x100/007bff/white?text=' + user.username[0] }}" alt="User Avatar" class="user-avatar">
+                                    <form action="{{ url_for('user_center.upload_avatar') }}" method="POST" enctype="multipart/form-data" id="avatar-form">
+                                        <label for="avatar-upload" class="btn-upload-avatar">更换头像</label>
+                                        <input type="file" name="avatar" id="avatar-upload" accept="image/*" onchange="document.getElementById('avatar-form').submit();">
+                                    </form>
+                                </div>
+                                <div class="user-details" style="flex: 1;">
+                                    <p><strong>用户名:</strong> <span id="profile-username">{{ user.username }}</span></p>
+                                    <p><strong>真实姓名:</strong> <span id="profile-realname">{{ user.real_name }}</span></p>
+                                    <p><strong>Email:</strong> <span id="profile-email">{{ user.email }}</span></p>
+                                    <p><strong>手机号:</strong> <span id="profile-phone">{{ user.phone }}</span></p>
+                                    <a href="{{ url_for('auth.logout') }}" class="btn-logout">退出登录</a>
+                                </div>
+                                <div style="margin-left: 32px;">
+                                    <button class="btn-edit" style="background: #007bff; color: #fff; border: none; border-radius: 6px; padding: 10px 28px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,123,255,0.10); transition: background 0.2s, box-shadow 0.2s; cursor: pointer; letter-spacing: 1px;"
+                                        onmouseover="this.style.background='#0056b3';this.style.boxShadow='0 4px 16px rgba(0,86,179,0.13)';"
+                                        onmouseout="this.style.background='#007bff';this.style.boxShadow='0 2px 8px rgba(0,123,255,0.10)';"
+                                        onclick="document.getElementById('edit-profile-form').style.display='block';this.style.display='none';">
+                                        <i class="fas fa-pen"></i> 修改个人信息
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- 编辑个人信息表单，初始隐藏 -->
+                            <form id="edit-profile-form" action="{{ url_for('user_center.edit_profile') }}" method="POST" class="modern-form" style="display: none; margin-top: 18px; max-width: 420px; margin-left: auto; margin-right: auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.13); padding: 32px 28px 24px 28px; position: absolute; left: 0; right: 0; top: 120px; z-index: 20; animation: fadeInDown 0.5s cubic-bezier(.39,.575,.56,1.000);">
+                                <h3 style="text-align:center; margin-bottom: 18px; color: #007bff; font-weight: 700; letter-spacing: 1px;">修改个人信息</h3>
+                                <div class="form-group"><label>用户名</label><input type="text" name="username" value="{{ user.username }}" required style="width:100%;padding:10px 12px;border-radius:6px;border:1.5px solid #b2dfdb;margin-bottom:14px;"></div>
+                                <div class="form-group"><label>真实姓名</label><input type="text" name="real_name" value="{{ user.real_name }}" required style="width:100%;padding:10px 12px;border-radius:6px;border:1.5px solid #b2dfdb;margin-bottom:14px;"></div>
+                                <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ user.email }}" required style="width:100%;padding:10px 12px;border-radius:6px;border:1.5px solid #b2dfdb;margin-bottom:14px;"></div>
+                                <div class="form-group"><label>手机号</label><input type="text" name="phone" value="{{ user.phone }}" required style="width:100%;padding:10px 12px;border-radius:6px;border:1.5px solid #b2dfdb;margin-bottom:18px;"></div>
+                                <div class="form-group" style="display: flex; gap: 16px; justify-content: center;">
+                                    <button type="submit" class="btn btn-primary" style="background:#007bff;color:#fff;padding:10px 32px;border:none;border-radius:6px;font-size:16px;font-weight:600;box-shadow:0 2px 8px rgba(0,123,255,0.08);transition:background 0.2s;">保存</button>
+                                    <button type="button" class="btn btn-cancel" style="background:#eee;color:#333;padding:10px 32px;border:none;border-radius:6px;font-size:16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:background 0.2s;" onclick="document.getElementById('edit-profile-form').style.display='none';document.querySelector('.btn-edit').style.display='inline-block';">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 我的订单 -->
+                    <div id="orders" class="content-panel">
+                        <div class="card card-orders">
+                            <div class="card-header">
+                                <h3><i class="fas fa-history"></i> 我的订单</h3>
+                            </div>
+                            <div class="card-body">
+                                {% if orders %}
+                                    <table class="order-history-table">
+                                        <thead>
+                                            <tr>
+                                                <th>商品</th>
+                                                <th>下单日期</th>
+                                                <th>单价</th>
+                                                <th>数量</th>
+                                                <th>收货人</th>
+                                                <th>联系电话</th>
+                                                <th>收货地址</th>
+                                                <th>总金额</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for order in orders %}
+                                            <tr>
+                                                <td>
+                                                    <div class="product-cell">
+                                                        <img src="{{ url_for('static', filename=order.product_image) if order.product_image else 'https://placehold.co/80x60/eee/ccc?text=N/A' }}" alt="{{ order.product_name }}">
+                                                        <span>{{ order.product_name }}</span>
+                                                    </div>
+                                                </td>
+                                                <!-- 订单时间 管道符（把时间的字符串，传给后端函数处理）  截取（16字符，严格截断 截断后不添加任何后最）                                             -->
+                                                <td>{{ order.date | truncate(16, true, '') }}</td>
+                                                <td>¥{{ "%.2f"|format(order.product_price) }}</td>
+                                                <td>{{ order.quantity }}</td>
+                                                <td>{{ order.receiver_name }}</td>
+                                                <td>{{ order.receiver_phone }}</td>
+                                                <td style="max-width: 200px; word-wrap: break-word; font-size: 13px;">{{ order.delivery_address }}</td>
+                                                <td><strong>¥{{ "%.2f"|format(order.total) }}</strong></td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% else %}
+                                    <p>您还没有任何订单记录。</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Favorites Content -->
+                    <div id="favorites" class="content-panel">
+                        <div class="card card-favorites">
+                            <div class="card-header">
+                                <h3><i class="fas fa-heart"></i> 我的收藏</h3>
+                            </div>
+                            <div class="card-body">
+                                {% if favorites %}
+                                    <div class="favorites-list">
+                                        {% for item in favorites %}
+                                        <div class="favorite-item">
+                                            <img src="{{ url_for('static', filename=item.produce_image) if item.produce_image else 'https://placehold.co/100x80/eee/ccc?text=N/A' }}" alt="{{ item.produce_name }}">
+                                            <div class="favorite-info">
+                                                <h4>{{ item.produce_name }}</h4>
+                                                <p class="price">¥{{ "%.2f"|format(item.produce_price) }}</p>
+                                            </div>
+                                            <div class="favorite-actions">
+                                                <a href="{{ url_for('cart.add_to_cart', product_id=item.produce_id) }}" class="btn-add-to-cart">加入购物车</a>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p>您还没有收藏任何商品。</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Addresses Content -->
+                    <div id="addresses" class="content-panel">
+                        <div class="card">
+                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                                <h3><i class="fas fa-map-marker-alt"></i> 地址管理</h3>
+                                <a href="{{ url_for('addresses.addresses_page') }}" style="color: #667eea; text-decoration: none; font-weight: 600; font-size: 14px;">
+                                    <i class="fas fa-external-link-alt"></i> 前往地址管理页面
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                <div style="text-align: center; padding: 40px;">
+                                    <i class="fas fa-map-marker-alt" style="font-size: 48px; color: #667eea; margin-bottom: 16px; opacity: 0.7;"></i>
+                                    <p style="color: #6b7280; margin-bottom: 24px;">管理您的收货地址，方便下单时快速选择</p>
+                                    <a href="{{ url_for('addresses.addresses_page') }}" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 12px; font-weight: 600; transition: all 0.3s;">
+                                        <i class="fas fa-arrow-right"></i> 前往地址管理
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Content -->
+                    <!-- 消息通知 -->
+                    <div id="notifications" class="content-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-bell"></i> 消息通知</h3>
+                            </div>
+                            <div class="card-body">
+                                {% if notifications %}
+                                <div style="display: flex; flex-direction: column; gap: 15px;">
+                                    {% for notif in notifications %}
+                                    <div class="notification-item" style="padding: 15px; border: 1px solid #ddd; border-radius: 8px; {% if not notif.is_read %}background: #f0f8ff; border-left: 4px solid #007bff;{% endif %}">
+                                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                                            <div style="flex: 1;">
+                                                <h4 style="margin: 0 0 8px 0; color: {% if notif.notification_type == 'audit_approved' %}#28a745{% else %}#dc3545{% endif %};">
+                                                    {{ notif.title }}
+                                                </h4>
+                                                <p style="margin: 0 0 8px 0; white-space: pre-line; color: #555;">{{ notif.content }}</p>
+                                                <small style="color: #999;">{{ notif.created_at }}</small>
+                                            </div>
+                                            {% if not notif.is_read %}
+                                            <form method="POST" action="{{ url_for('user_center.mark_notification_read', notification_id=notif.notification_id) }}" style="display: inline;">
+                                                <button type="submit" class="btn-edit" style="padding: 5px 10px; font-size: 12px;">标记已读</button>
+                                            </form>
+                                            {% else %}
+                                            <span style="color: #999; font-size: 12px;">已读</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p style="text-align: center; color: #999; padding: 40px;">暂无消息通知</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="security" class="content-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-key"></i> 修改密码</h3>
+                            </div>
+                            <div class="card-body">
+                                <form action="{{ url_for('user_center.change_password') }}" method="POST" class="modern-form">
+                                    <div class="form-group">
+                                        <label class="form-label">当前密码</label>
+                                        <input type="password" name="current_password" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">新密码</label>
+                                        <input type="password" name="new_password" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">确认新密码</label>
+                                        <input type="password" name="confirm_password" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-primary">确认修改</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html> 

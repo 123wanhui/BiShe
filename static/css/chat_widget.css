@@ -1,0 +1,377 @@
+/* ============================================================
+   AI 智能客服聊天组件 — 样式文件
+   复用 pink-theme.css 的 CSS 变量，保持与平台风格一致
+   ============================================================ */
+
+/* ---------- 浮动按钮 ---------- */
+.chat-widget-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange-primary, #FF7A00) 0%, var(--orange-accent-dark, #E66A00) 100%);
+    box-shadow: 0 4px 16px var(--shadow-medium, rgba(255, 122, 0, 0.35));
+    border: none;
+    cursor: pointer;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    color: #fff;
+    font-size: 24px;
+}
+
+.chat-widget-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 24px rgba(255, 122, 0, 0.45);
+}
+
+.chat-widget-btn:active {
+    transform: scale(0.95);
+}
+
+/* ---------- 聊天面板 ---------- */
+.chat-panel {
+    position: fixed;
+    bottom: 96px;
+    right: 24px;
+    width: 380px;
+    height: 520px;
+    background: var(--bg-card, #FFFFFF);
+    border-radius: 16px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+    z-index: 9997;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border-light, #FFE5D4);
+    animation: chatSlideUp 0.3s ease;
+}
+
+.chat-panel.open {
+    display: flex;
+}
+
+@keyframes chatSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- 面板头部 ---------- */
+.chat-header {
+    background: linear-gradient(135deg, var(--orange-primary, #FF7A00) 0%, var(--orange-accent-dark, #E66A00) 100%);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chat-header-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.chat-header-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.chat-header-subtitle {
+    font-size: 11px;
+    opacity: 0.85;
+    margin-top: 1px;
+}
+
+.chat-header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.chat-header-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.chat-header-btn:hover {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- 消息区域 ---------- */
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--bg-secondary, #FFF8F0);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+}
+
+/* 滚动条美化 */
+.chat-messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: var(--border-light, #FFE5D4);
+    border-radius: 10px;
+}
+
+/* ---------- 消息气泡 ---------- */
+.chat-bubble {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: break-word;
+    animation: bubbleIn 0.25s ease;
+}
+
+@keyframes bubbleIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* AI 消息 — 左侧灰色 */
+.chat-bubble.ai {
+    align-self: flex-start;
+    background: #FFFFFF;
+    border: 1px solid var(--border-light, #FFE5D4);
+    border-bottom-left-radius: 4px;
+    color: var(--text-primary, #333);
+}
+
+/* 用户消息 — 右侧橙色 */
+.chat-bubble.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--orange-primary, #FF7A00) 0%, var(--orange-accent-dark, #E66A00) 100%);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+/* ---------- 快捷问题区 ---------- */
+.chat-quick-questions {
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid var(--border-light, #FFE5D4);
+    flex-shrink: 0;
+    background: var(--bg-card, #FFFFFF);
+}
+
+.chat-quick-btn {
+    padding: 6px 14px;
+    font-size: 12px;
+    border-radius: 16px;
+    border: 1px solid var(--border-light, #FFE5D4);
+    background: var(--bg-secondary, #FFF8F0);
+    color: var(--orange-primary, #FF7A00);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.chat-quick-btn:hover {
+    background: var(--orange-primary, #FF7A00);
+    color: #fff;
+    border-color: var(--orange-primary, #FF7A00);
+}
+
+/* ---------- 输入区 ---------- */
+.chat-input-area {
+    padding: 10px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-top: 1px solid var(--border-light, #FFE5D4);
+    flex-shrink: 0;
+    background: var(--bg-card, #FFFFFF);
+}
+
+.chat-input {
+    flex: 1;
+    border: 1px solid var(--border-light, #FFE5D4);
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--bg-secondary, #FFF8F0);
+    color: var(--text-primary, #333);
+}
+
+.chat-input:focus {
+    border-color: var(--orange-primary, #FF7A00);
+}
+
+.chat-input::placeholder {
+    color: #bbb;
+}
+
+.chat-send-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange-primary, #FF7A00) 0%, var(--orange-accent-dark, #E66A00) 100%);
+    border: none;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.chat-send-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px var(--shadow-medium, rgba(255, 122, 0, 0.3));
+}
+
+.chat-send-btn:active {
+    transform: scale(0.95);
+}
+
+.chat-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ---------- 打字指示器 ---------- */
+.typing-indicator {
+    align-self: flex-start;
+    padding: 10px 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-light, #FFE5D4);
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    display: none;
+}
+
+.typing-indicator.show {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--orange-primary, #FF7A00);
+    opacity: 0.4;
+    animation: typingBounce 1.4s infinite;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typingBounce {
+    0%, 60%, 100% {
+        opacity: 0.4;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-4px);
+    }
+}
+
+/* ---------- 欢迎消息 ---------- */
+.chat-welcome {
+    text-align: center;
+    padding: 20px 10px;
+    color: #999;
+}
+
+.chat-welcome-icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+    opacity: 0.6;
+}
+
+.chat-welcome-text {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ---------- 移动端适配 ---------- */
+@media (max-width: 480px) {
+    .chat-panel {
+        right: 8px;
+        bottom: 80px;
+        width: calc(100vw - 16px);
+        height: 460px;
+        border-radius: 12px;
+    }
+
+    .chat-widget-btn {
+        bottom: 16px;
+        right: 16px;
+        width: 50px;
+        height: 50px;
+    }
+
+    .chat-quick-questions {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .chat-quick-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+    }
+}

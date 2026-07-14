@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>欢迎下单</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/add_order.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="order-container">
+        <div class="order-header">
+            <i class="fas fa-shopping-cart" style="font-size: 38px; color: #009688;"></i>
+            <h2>欢迎下单</h2>
+            <div class="welcome">{{ username if username else '亲爱的用户' }}，请填写订单信息</div>
+        </div>
+        <div class="order-tip">
+            请认真填写您的订单信息，所有内容均为必填项。
+        </div>
+        <form method="get" action="/add_order" class="order-form">
+            <div class="form-group">
+                <label class="form-label">用户ID</label>
+                <input type="number" class="form-control" name="user_id" required placeholder="请输入您的用户ID">
+            </div>
+            <div class="form-group">
+                <label class="form-label">产品ID</label>
+                <input type="number" class="form-control" name="produce_id" required placeholder="请输入产品ID">
+            </div>
+            <div class="form-group">
+                <label class="form-label">购买数量</label>
+                <input type="number" class="form-control" name="quantity" min="1" value="1" required placeholder="请输入购买数量">
+            </div>
+            <div class="form-group">
+                <label class="form-label">购买日期</label>
+                <input type="datetime-local" class="form-control" name="purchase_date">
+            </div>
+            <button type="submit">提交订单</button>
+        </form>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>下单成功</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order_success.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 成功提示 -->
+        <div class="success-header">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>订单提交成功！</h1>
+            <p>感谢您的购买，您可以在下方为商品进行评价</p>
+        </div>
+
+        <!-- 订单商品列表 -->
+        {% if order_items %}
+        <div class="order-items-section">
+            <div class="section-title">
+                <i class="fas fa-shopping-bag"></i>
+                <span>订单商品</span>
+            </div>
+
+            {% for item in order_items %}
+             <!-- 单个订单商品卡片 -->
+            <div class="order-item" data-product-id="{{ item.produce_id }}">
+                <!-- 商品图片：有图显示商品图，没图显示默认占位图 -->
+                <img src="{{ url_for('static', filename=item.produce_image) if item.produce_image else 'https://placehold.co/120x120/eee/ccc?text=N/A' }}" 
+                     alt="{{ item.produce_name }}" 
+                     class="order-item-image">
+                
+                <div class="order-item-info">
+                    <!-- 商品名称 -->
+                    <div class="order-item-name">{{ item.produce_name }}</div>
+                     <!-- 商品详情：购买时间、数量、实付价格 -->
+                    <div class="order-item-details">
+                        <div class="order-item-detail">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ item.purchase_date }}</span>
+                        </div>
+                        <div class="order-item-detail">
+                            <i class="fas fa-sort-numeric-up"></i>
+                            <span>数量: {{ item.quantity }}</span>
+                        </div>
+                        <div class="order-item-detail">
+                            <i class="fas fa-tag"></i>
+                            <span class="order-item-price">¥{{ "%.2f"|format(item.total_amount) }}</span>
+                        </div>
+                    </div>
+
+                   <!-- 评价区域（核心功能） -->
+                    <div class="review-section">
+                        {% if item.has_reviewed %}
+                            <div class="reviewed-badge">
+                                  <!-- 情况1：已经评价过 → 显示「已评价」标签 -->
+                                <i class="fas fa-check-circle"></i>
+                                <span>已评价</span>
+                            </div>
+                        {% else %}
+                         <!-- 情况2：未评价 → 显示「立即评价」按钮 -->
+                            <button class="btn-review-toggle" onclick="toggleReviewForm({{ item.produce_id }})">
+                                <i class="fas fa-star"></i>
+                                <span>立即评价</span>
+                            </button>
+
+                        <!-- 评价表单：默认隐藏，点立即评价才显示 -->
+                            <div class="review-form" id="reviewForm{{ item.produce_id }}">
+                                <form method="POST" action="{{ url_for('products.add_review', product_id=item.produce_id) }}" onsubmit="return submitReview(event, {{ item.produce_id }})">
+                                       <!-- 隐藏字段：记录订单信息，后端用 -->
+                                    <input type="hidden" name="redirect_to" value="order_success">
+                                    <input type="hidden" name="order_id" value="{{ item.order_id }}">
+                                        <!-- 五星评分组件：点击星星打分 -->
+                                    <div class="rating-selector" id="ratingSelector{{ item.produce_id }}">
+                                        <span class="rating-star" data-rating="5" onclick="selectRating(5, {{ item.produce_id }})">
+                                            <i class="far fa-star"></i>
+                                        </span>
+                                        <span class="rating-star" data-rating="4" onclick="selectRating(4, {{ item.produce_id }})">
+                                            <i class="far fa-star"></i>
+                                        </span>
+                                        <span class="rating-star" data-rating="3" onclick="selectRating(3, {{ item.produce_id }})">
+                                            <i class="far fa-star"></i>
+                                        </span>
+                                        <span class="rating-star" data-rating="2" onclick="selectRating(2, {{ item.produce_id }})">
+                                            <i class="far fa-star"></i>
+                                        </span>
+                                        <span class="rating-star" data-rating="1" onclick="selectRating(1, {{ item.produce_id }})">
+                                            <i class="far fa-star"></i>
+                                        </span>
+                                    </div>
+                                     <!-- 隐藏的评分输入框，记录你选的星级 -->
+                                    <input type="hidden" name="rating" id="ratingInput{{ item.produce_id }}" value="5" required>
+                                    <!-- 评价内容输入框 -->
+                                    <textarea name="comment" class="review-textarea" placeholder="分享您的用餐体验，帮助其他用户更好地选择..." maxlength="500"></textarea>
+                                      <!-- 提交/取消按钮 -->
+                                    <div class="review-buttons">
+                                        <button type="submit" class="btn-review btn-review-submit">
+                                            <i class="fas fa-paper-plane"></i> 提交评价
+                                        </button>
+                                        <button type="button" class="btn-review btn-review-cancel" onclick="toggleReviewForm({{ item.produce_id }})">
+                                            取消
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <a href="{{ url_for('orders.my_orders') }}" class="action-btn btn-primary">
+                <i class="fas fa-list"></i>
+                查看我的订单
+            </a>
+            <a href="{{ url_for('home.home') }}" class="action-btn btn-secondary">
+                <i class="fas fa-home"></i>
+                返回首页
+            </a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/order_success.js') }}"></script>
+</body>
+</html>

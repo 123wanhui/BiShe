@@ -1,0 +1,218 @@
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Microsoft YaHei', sans-serif;
+}
+
+@import url('pink-theme.css');
+
+/* 页面基础样式 */
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-image: url('../uploads/avatars/background-image.png');
+}
+
+/* 注册卡片 */
+.register-card {
+    background: var(--bg-card, #FFFFFF);
+    border-radius: 15px;
+    box-shadow: 0 10px 30px var(--shadow-medium, rgba(255, 122, 0, 0.2));
+    overflow: hidden;
+    max-width: 450px;
+    width: 100%;
+    position: relative;
+    transition: transform 0.3s ease;
+    border: 1px solid var(--border-light, #FFE5D4);
+}
+
+.register-card:hover {
+    transform: translateY(-5px);
+}
+
+
+
+/* 标题区域 */
+.card-header {
+    padding: 25px 20px 15px;
+    text-align: center;
+}
+
+.card-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1D2129;
+    margin-bottom: 8px;
+}
+
+.card-subtitle {
+    font-size: 13px;
+    color: #86909C;
+}
+
+/* 表单区域 */
+.form-container {
+    padding: 0 25px 25px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+    position: relative;
+}
+
+/* 输入框标签样式 */
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: #1D2129;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* 输入框样式 */
+.form-group input {
+    width: 100%;
+    padding: 12px 12px 12px 40px;
+    border: 1px solid #DCDFE6;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #6B7785;
+    background: #F2F3F5;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--orange-accent, #FF7A00);
+    background: var(--bg-card, #FFFFFF);
+    box-shadow: 0 0 0 3px var(--shadow-light, rgba(255, 122, 0, 0.1));
+}
+
+/* 输入框图标 */
+.input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #86909C;
+    font-size: 18px;
+}
+
+/* 性别选择框样式 */
+.gender-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 8px;
+}
+
+.gender-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid #DCDFE6;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #F2F3F5;
+}
+
+.gender-option:hover {
+    border-color: var(--orange-accent, #FF7A00);
+    background: var(--bg-card, #FFFFFF);
+}
+
+.gender-option input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--orange-accent, #FF7A00);
+}
+
+/* 提交按钮样式 */
+.submit-btn {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 16px;
+    color: var(--text-white, #FFFFFF);
+    background: var(--btn-accent, #FF7A00);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background .3s ease;
+}
+
+.submit-btn:hover {
+    background: var(--btn-accent-hover, #E66A00);
+}
+
+/* 重置按钮样式 */
+.reset-btn {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 16px;
+    color: var(--text-white, #FFFFFF);
+    background: var(--btn-secondary, #E8C39E);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background .3s ease;
+    margin-top: 10px;
+}
+
+.reset-btn:hover {
+    background: var(--btn-secondary-hover, #D4B088);
+}
+
+/* 登录链接样式 */
+.login-link {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.login-link a {
+    color: var(--orange-accent, #FF7A00);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.login-link a:hover {
+    color: var(--orange-accent-dark, #E66A00);
+    text-decoration: underline;
+}
+
+/* 错误提示样式 */
+.error-message {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+}
+
+.form-group.error input {
+    border-color: #dc3545;
+}
+
+.form-group.error .error-message {
+    display: block;
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+    .register-card {
+        margin: 15px;
+    }
+
+    .form-group input {
+        padding: 12px 12px 12px 40px;
+    }
+
+    .submit-btn, .reset-btn {
+        padding: 12px;
+    }
+}

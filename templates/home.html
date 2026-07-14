@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - 在线点餐系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chat_widget.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <header>
+            <nav class="main-nav">
+                <div class="nav-left">
+                    <a href="{{ url_for('home.home') }}" class="nav-link active">首页</a>
+                    <a href="{{ url_for('products.products') }}" class="nav-link">美食分类</a>
+                    <a href="{{ url_for('cart.cart') }}" class="nav-link">我的购物车</a>
+                    <a href="{{ url_for('orders.my_orders') }}" class="nav-link">我的订单</a>
+                    <a href="{{ url_for('home.problem') }}" class="nav-link">常见问题</a>
+                </div>
+                <div class="nav-right">
+                    <form class="search-box" method="GET" action="{{ url_for('products.products') }}">
+                        <input type="text" name="search_query" placeholder="请输入搜索商品名称" value="{{ request.args.get('search_query', '') }}">
+                        <button type="submit">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </form>
+                    <!-- 1、判断用户是否已登录 2、如果已登录，显示头像。没有头像，显示图标，跳转到个人中心  未登录，跳转到登录界面    -->
+                    <!-- 3、如果已登录，显示退出按钮 4、如果未登录显示登录按钮 5、购物车图标  -->
+                    <div style="margin-left: 20px; display: flex; align-items: center; gap: 15px;">
+                        {% if user %}
+                        <a href="{{ url_for('user_center.user_center') }}" class="user-center-icon" style="text-decoration: none; color: #555; font-size: 22px;">
+                            {% if user.avatar_url %}
+                                <img src="{{ url_for('static', filename=user.avatar_url) }}" class="navbar-avatar">
+                            {% else %}
+                                <i class="fas fa-user-circle"></i>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="nav-link" style="font-size: 14px;">退出</a>
+                        {% else %}
+                        <a href="{{ url_for('auth.login_page') }}" class="nav-link" style="font-size: 14px;">登录</a>
+                        {% endif %}
+                        <a href="{{ url_for('cart.cart') }}" class="cart-icon" style="text-decoration: none; color: #555; position: relative;">
+                            <i class="fas fa-shopping-cart"></i>
+                            {% if cart_total_quantity and cart_total_quantity > 0 %}
+                            <span class="cart-count">{{ cart_total_quantity }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- 顶部区域 -->
+        <div class="hero-section">
+            <!-- 轮播图  自动播放在js里面-->
+            <div class="carousel-container">
+                <div class="carousel-slide slide1 active" style="background-image: url('{{ url_for('static', filename='uploads/avatars/luFood.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+                <div class="carousel-slide slide2" style="background-image: url('{{ url_for('static', filename='uploads/avatars/minFood.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+                <div class="carousel-slide slide3" style="background-image: url('{{ url_for('static', filename='uploads/avatars/sisuanFood.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+                <div class="carousel-slide slide4" style="background-image: url('{{ url_for('static', filename='uploads/avatars/xiangFood.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+                <div class="carousel-slide slide5" style="background-image: url('{{ url_for('static', filename='uploads/avatars/yueFood.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+                <div class="carousel-slide slide6" style="background-image: url('{{ url_for('static', filename='uploads/avatars/zheFood.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+                <button class="carousel-arrow prev" onclick="changeSlide(-1)" aria-label="上一张">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-arrow next" onclick="changeSlide(1)" aria-label="下一张">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <!--底部指示点（小圆点）-->
+                <div class="carousel-dots">
+                    <span class="carousel-dot active" onclick="goToSlide(0)"></span>
+                    <span class="carousel-dot" onclick="goToSlide(1)"></span>
+                    <span class="carousel-dot" onclick="goToSlide(2)"></span>
+                    <span class="carousel-dot" onclick="goToSlide(3)"></span>
+                    <span class="carousel-dot" onclick="goToSlide(4)"></span>
+                    <span class="carousel-dot" onclick="goToSlide(5)"></span>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- 用户信息和优惠券 -->
+        <div class="order-switch">
+            <div class="order-switch-top">
+                <span>上午好，{{ user.real_name if user else '游客' }}</span>
+                <span>代金券: 0　优惠券: 1</span>
+            </div>
+        </div>
+
+        <!-- 新品上新和限时优惠按钮 -->
+        <div class="promo-cards">
+            <div class="promo-card" onclick="window.location.href='{{ url_for('products.products') }}'" style="cursor: pointer;">
+                <h4>外卖配送</h4>
+                <p>FOOD DELIVERY</p>
+                <div class="promo-actions">
+                    <span style="color:#6b7280;">限时选购</span>
+                    <a class="promo-btn" href="{{ url_for('products.products') }}">点击选购</a>
+                </div>
+            </div>
+            <div class="promo-card" style="background: linear-gradient(135deg, #ff4d4f 0%, #ff6b6b 100%); color: white; cursor: pointer;" onclick="window.location.href='{{ url_for('products.products') }}'">
+                <h4 style="color: white;">限时优惠</h4>
+                <p style="color: rgba(255, 255, 255, 0.95);">购物满1000元即可享受7.5折超值优惠，优惠金额直接减免！</p>
+                <div class="promo-actions">
+                    <span style="color: rgba(255, 255, 255, 0.9);">限时优惠</span>
+                    <a class="promo-btn" href="{{ url_for('products.products') }}" style="background: white; color: #ff4d4f; border: none;">立即购物</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快速分类导航 -->
+        <div class="quick-categories-section">
+            <h3 class="quick-categories-title">
+                <i class="fas fa-th-large"></i>
+                快速分类
+            </h3>
+                <!--  1、如果按全部按钮，点击产看所有商品-->
+            <div class="quick-categories-grid">
+                    <a href="{{ url_for('products.products') }}" class="quick-category-item">
+                    <div class="quick-category-icon" style="background: linear-gradient(135deg, #FF7A00 0%, #E66A00 100%);">
+                        <i class="fas fa-border-all"></i>
+                    </div>
+                    <span>全部</span>
+                </a>
+                   <!--2、判断是否有分类数据,定义图标和颜色图表-->
+                {% if categories %}
+                    {% set icons = ['fa-drumstick-bite', 'fa-pepper-hot', 'fa-fish', 'fa-leaf', 'fa-seedling', 'fa-carrot', 'fa-egg', 'fa-utensils'] %}
+                    {% set colors = [
+                        'linear-gradient(135deg, #FF7A00 0%, #E66A00 100%)',
+                        'linear-gradient(135deg, #FFA366 0%, #FF7A00 100%)',
+                        'linear-gradient(135deg, #E8C39E 0%, #FFA366 100%)',
+                        'linear-gradient(135deg, #FFB88C 0%, #E8C39E 100%)',
+                        'linear-gradient(135deg, #FFD4B8 0%, #FFB88C 100%)',
+                        'linear-gradient(135deg, #FF7A00 0%, #FFA366 100%)',
+                        'linear-gradient(135deg, #E8C39E 0%, #FFB88C 100%)',
+                        'linear-gradient(135deg, #FFA366 0%, #FFD4B8 100%)'
+                    ] %}
+                       <!--3、循环现实分类按钮 4、跳转到餐品页面，带上分类id-->
+                    {% for cat in categories[:8] %}
+                    <a href="{{ url_for('products.products', category=cat.id) }}" class="quick-category-item">
+                        <!--5、循环使用颜色、图标。 -->
+                        <!-- loop.index 当前分类第几个（从1开始） loop.index0（从0开始）-->
+                        <!-- colors|length 颜色列表的长度 ，两者进行取模运算-->
+                        <div class="quick-category-icon" style="background: {{ colors[loop.index0 % colors|length] }};">
+                            <i class="fas {{ icons[loop.index0 % icons|length] }}"></i>
+                        </div>
+                        <span>{{ cat.name }}</span>
+                    </a>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 爆品推荐滑块 -->
+        <div class="hot-products-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-fire"></i>
+                    <h2>爆品推荐</h2>
+                </div>
+                <a href="{{ url_for('products.products') }}" class="view-all-btn">查看全部 <i class="fas fa-arrow-right"></i></a>
+            </div>
+             <!--1、判断是否有热门商品，有商品，循环现实商品卡片，没有暂无推荐商品-->
+            {% if hot_products %}
+            <div class="hot-slider">
+                {% for product in hot_products[:10] %}
+                <div class="hot-card">
+                    <!-- 商品图片 -->
+                    {% if product.produce_image %}
+                       <!--查找图片，若无图片现实餐品名称-->
+                        <img class="hot-image" src="{{ url_for('static', filename=product.produce_image) }}" alt="{{ product.produce_name }}">
+                    {% else %}
+                        <div class="hot-image" aria-label="无图片"></div>
+                    {% endif %}
+                    <!--餐品信息-->
+                    <div class="hot-body">
+                        <!-- 商品名称 -->
+                        <p class="hot-name">{{ product.produce_name }}</p>
+                        <div class="hot-price-row">
+                            <!-- 价格 -->
+                            <span class="hot-price">¥{{ "%.2f"|format(product.produce_price) }}</span>
+                            {% if product.order_count and product.order_count > 0 %}
+                            <!--销量-->
+                            <span class="hot-sales"><i class="fas fa-fire"></i> 已售{{ product.order_count }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="hot-actions">
+                            <a class="btn-small" href="{{ url_for('products.product_detail', product_id=product.produce_id) }}">详情</a>
+                            <a class="btn-small primary" href="{{ url_for('products.product_detail', product_id=product.produce_id) }}">下单</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: #999;">
+                <i class="fas fa-box-open" style="font-size: 48px; opacity: 0.5;"></i>
+                <p style="font-size: 16px;">暂无推荐商品</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+      //定义全局变量供JS文件使用
+      //后面的home.js文件可以直接使用这个变量
+      //product_id=0 只是一个 占位符，后面的js代码会替换成真实商品ID
+        productDetailUrl = '{{ url_for("products.product_detail", product_id=0) }}';
+        // AI客服配置
+        window.chatContext = {
+            page: 'home',
+            categories: {{ categories | map(attribute='name') | list | tojson }}
+        };
+        window.chatApiUrl = '/ai/chat';
+    </script>
+   <!--加载js文件-->
+    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chat_widget.js') }}"></script>
+
+</body>
+</html>

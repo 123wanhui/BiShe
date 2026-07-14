@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录页面</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style_login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loginpage.css') }}">
+</head>
+<body>
+ <div class="login-card">
+        <div class="card-header">
+            <h2 class="card-title">订单管理登录系统</h2>
+            <p class="card-subtitle">请输入账号信息登录</p>
+        </div>
+<!--  get_flashed_messages（with_categories=False, category_filter=None） 全局函数  with_categories=true：同时获取消息类别（success、error等） -->
+<!--  with:临时变量  -->
+<!--    获得messages的信息 成功：绿色。error:红色-->
+        {%- with messages = get_flashed_messages(with_categories=true) %}
+          {%- if messages %}
+            {%- for category, message in messages %}
+              <div class="flash-message {{ category }}">{{ message }}</div>
+            {%- endfor %}
+          {%- endif %}
+        {%- endwith %}
+        <form method="post" action="{{ url_for('auth.loginop') }}" class="form-container">
+            <div class="form-group">
+                <i class="input-icon fa fa-user"></i>
+                <input type="text" name="no" class="form-input" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <i class="input-icon fa fa-lock"></i>
+                <input type="password" name="password" class="form-input" placeholder="请输入密码">
+            </div>
+            <div class="form-group">
+                <i class="input-icon fa fa-phone"></i>
+                <input type="text" name="phone" class="form-input" placeholder="请输入手机号">
+            </div>
+            <div class="form-group">
+                <label style="margin-right:10px; font-size: 18px;">身份：</label>
+                <select name="role" aria-label="选择身份" class="form-input" style="width: 60%; font-size: 18px;">
+                    <option value="user" selected>用户</option>
+                    <option value="admin">商家</option>
+                    <option value="manager">管理员</option>
+                </select>
+            </div>
+            <button type="submit" class="btn">确定</button>
+            <button type="submit" class="btn register-btn" formaction="/zhuce">注册</button>
+        </form>
+    </div>
+</body>
+</html>

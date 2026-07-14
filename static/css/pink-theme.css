@@ -1,0 +1,60 @@
+/* 统一橙色和白色系列色彩方案 */
+:root {
+    /* 主色调 - 橙色系列 */
+    --orange-primary: #FF7A00;        /* 主橙色 - 主色 */
+    --orange-secondary: #E8C39E;     /* 辅助色 - 米色/浅橙色 */
+    --orange-light: #FFA366;          /* 浅橙色 */
+    --orange-lighter: #FFB88C;        /* 更浅橙色 */
+    --orange-lightest: #FFD4B8;       /* 最浅橙色 */
+    --orange-ultra-light: #FFF5EB;    /* 超淡橙色 - 背景 */
+    --orange-ultra-lighter: #FFF8F0;  /* 超超淡橙色 - 背景 */
+    
+    /* 强调色 - 橙色系列 */
+    --orange-accent: #FF7A00;         /* 主橙色 - 强调色 */
+    --orange-accent-dark: #E66A00;    /* 深橙色 - 深强调色 */
+    --orange-accent-light: #FFA366;   /* 浅橙色 - 浅强调色 */
+    
+    /* 背景色 */
+    --bg-primary: #FFFFFF;            /* 主背景 - 白色 */
+    --bg-secondary: #FFF8F0;          /* 次背景 - 超淡橙色 */
+    --bg-card: #FFFFFF;               /* 卡片背景 - 白色 */
+    --bg-hover: #FFF5EB;              /* 悬停背景 - 淡橙色 */
+    
+    /* 文字色 */
+    --text-primary: #333300;          /* 主文字 - 深色 */
+    --text-secondary: #666666;        /* 次文字 - 中灰 */
+    --text-light: #999999;            /* 浅文字 - 浅灰 */
+    --text-dark: #1A1A00;             /* 深文字 - 深黑 */
+    --text-white: #FFFFFF;            /* 白色文字 */
+    
+    /* 边框色 */
+    --border-light: #FFE5D4;           /* 淡橙色边框 */
+    --border-medium: #FFD4B8;         /* 浅橙色边框 */
+    --border-dark: #FFA366;           /* 橙色边框 */
+    
+    /* 按钮色 */
+    --btn-primary: #FF7A00;           /* 主按钮 - 主橙色 */
+    --btn-primary-hover: #E66A00;     /* 主按钮悬停 */
+    --btn-accent: #FF7A00;            /* 强调按钮 - 主橙色 */
+    --btn-accent-hover: #E66A00;      /* 强调按钮悬停 */
+    --btn-secondary: #E8C39E;         /* 次要按钮 - 辅助色 */
+    --btn-secondary-hover: #D4B088;  /* 次要按钮悬停 */
+    
+    /* 阴影 */
+    --shadow-light: rgba(255, 122, 0, 0.1);
+    --shadow-medium: rgba(255, 122, 0, 0.2);
+    --shadow-dark: rgba(255, 122, 0, 0.3);
+    
+    /* 兼容旧变量名（向后兼容） */
+    --pink-primary: var(--orange-primary);
+    --pink-secondary: var(--orange-secondary);
+    --pink-light: var(--orange-light);
+    --pink-lighter: var(--orange-lighter);
+    --pink-lightest: var(--orange-lightest);
+    --pink-ultra-light: var(--orange-ultra-light);
+    --pink-ultra-lighter: var(--orange-ultra-lighter);
+    --pink-accent: var(--orange-accent);
+    --pink-accent-dark: var(--orange-accent-dark);
+    --pink-accent-light: var(--orange-accent-light);
+}
+

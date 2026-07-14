@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的购物车</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <nav class="main-nav">
+                <div class="nav-left">
+                    <a href="{{ url_for('home.home') }}" class="nav-link">首页</a>
+                    <a href="{{ url_for('products.products') }}" class="nav-link">美食分类</a>
+                    <a href="{{ url_for('cart.cart') }}" class="nav-link active">我的购物车</a>
+                    <a href="{{ url_for('orders.my_orders') }}" class="nav-link">我的订单</a>
+                    <a href="{{ url_for('home.problem') }}" class="nav-link">常见问题</a>
+                </div>
+                <div class="nav-right">
+                    <form class="search-box" method="GET" action="{{ url_for('products.products') }}">
+                        <input type="text" name="search_query" placeholder="请输入搜索商品名称" value="{{ request.args.get('search_query', '') }}">
+                        <button type="submit">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </form>
+                    <div style="margin-left: 20px; display: flex; align-items: center; gap: 15px;">
+                        <a href="{{ url_for('user_center.user_center') }}" class="user-center-icon" style="text-decoration: none; color: #555; font-size: 22px;">
+                            {% if current_user_avatar %}
+                                <img src="{{ url_for('static', filename=current_user_avatar) }}" class="navbar-avatar">
+                            {% else %}
+                                <i class="fas fa-user-circle"></i>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('cart.cart') }}" class="cart-icon" style="text-decoration: none; color: #555; position: relative;">
+                            <i class="fas fa-shopping-cart"></i>
+                            {% if cart_total_quantity > 0 %}
+                            <span class="cart-count">{{ cart_total_quantity }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="cart-page">
+            <h2>我的购物车</h2>
+             <!-- 1. 判断：购物车是否商品才渲染列表 -->
+            {% if cart_items %}
+            <div class="cart-container">
+                <div class="cart-items">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>商品</th>
+                                <th>单价</th>
+                                <th>数量</th>
+                                <th>小计</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                          <!-- 2. 循环遍历后端传来的购物车所有商品 -->
+                            {% for cart_key, item in cart_items.items() %}
+                           <!-- {{ cart_key }}，购物车唯一标识（商品ID_规格） -->
+                            <tr data-cart-key="{{ cart_key }}" data-product-id="{{ item.get('product_id', cart_key.split('_')[0] if '_' in cart_key else cart_key) }}">
+                                <!-- 3. 商品列：图片 + 名称 + 规格 -->
+                                <td>
+                                    <div class="product-cell">
+                                        <!-- 商品图片（无图片则显示默认占位图） -->
+                                        <img src="{{ url_for('static', filename=item.image) if item.image else 'https://placehold.co/80x60/eee/ccc?text=N/A' }}" alt="{{ item.name }}">
+                                        <div>
+                                             <!-- 商品名称 -->
+                                            <span>{{ item.name }}</span>
+                                             <!-- 有规格则展示：如"规格: {"大份":15}" -->
+                                            {% if item.specs and item.specs != '{}' %}
+                                            <div style="font-size: 12px; color: #999; margin-top: 4px;">
+                                                规格: {{ item.specs }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                 <!-- 4. 商品单价（保留2位小数）get(要取的键, 找不到时的默认值) -->
+                                <td class="item-price">¥{{ "%.2f"|format(item.get('price', 0) or 0) }}</td>
+                                <td>
+                                    <!-- 5. 数量控制：- 数量 + -->
+                                    <div class="quantity-control">
+                                        <button class="btn-quantity-adjust" data-action="decrease"> - </button>
+                                        <span class="item-quantity">{{ item.quantity }}</span>
+                                        <button class="btn-quantity-adjust" data-action="increase"> + </button>
+                                    </div>
+                                </td>
+                                <!-- 6. 商品小计：单价 × 数量 -->
+                                <td class="item-total">¥{{ "%.2f"|format((item.get('price', 0) or 0) * (item.get('quantity', 0) or 0)) }}</td>
+                                <td>
+                                    <!-- 7. 移除按钮：点击调用后端移除接口 -->
+                                    <a href="{{ url_for('cart.remove_from_cart', cart_key=cart_key) }}" class="btn-remove">移除</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+
+                <div class="cart-summary">
+                    <!-- 地址选择区域 -->
+                    <div class="address-section" style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 2px solid #f0f0f0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #1a1a1a;">
+                                <i class="fas fa-map-marker-alt" style="color: #667eea; margin-right: 8px;"></i>
+                                收货地址
+                            </h3>
+                             <!-- 点击管理地址跳转到管理地址页面 -->
+                            <a href="{{ url_for('addresses.addresses_page') }}?from=cart" style="color: #667eea; text-decoration: none; font-size: 14px; font-weight: 600;">
+                                <i class="fas fa-plus"></i> 管理地址
+                            </a>
+                        </div>
+
+                        <!-- 1. 用户有地址：跳涨到后端结账接口-->
+                        {% if addresses %}
+                            <form method="POST" action="{{ url_for('cart.checkout') }}" id="checkoutForm">
+                                <div class="address-list" style="display: flex; flex-direction: column; gap: 12px;">
+                                    <!-- 循环显示所有收货地址 -->
+                                    {% for address in addresses %}
+                                    <label class="address-item" style="display: flex; align-items: flex-start; padding: 16px; border: 2px solid {% if address.is_default or (not default_address and loop.first) %}#667eea{% else %}#e5e7eb{% endif %}; border-radius: 12px; cursor: pointer; transition: all 0.3s; background: {% if address.is_default or (not default_address and loop.first) %}#f0f4ff{% else %}white{% endif %};">
+                                         <!-- 选地址的单选框 -->
+                                        <!-- 有默认选默认，没默认选第一个 -->
+                                        <input type="radio" name="address_id" value="{{ address.address_id }}"
+                                               {% if address.is_default or (not default_address and loop.first) %}checked{% endif %}
+                                               style="margin-right: 12px; margin-top: 4px; cursor: pointer;">
+                                        <div style="flex: 1;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                                 <!-- 地址信息：收货人、电话、详细地址 -->
+                                                <div>
+                                                    <span style="font-weight: 700; color: #1a1a1a; margin-right: 12px;">{{ address.receiver_name }}</span>
+                                                    <span style="color: #6b7280;">{{ address.receiver_phone }}</span>
+                                                </div>
+                                                <!-- 默认地址打标签 -->
+                                                {% if address.is_default %}
+                                                <span style="background: #667eea; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">默认</span>
+                                                {% endif %}
+                                            </div>
+                                            <div style="color: #4b5563; line-height: 1.6; font-size: 14px;">
+                                                <!--把用户填写的【完整收货地址】显示在网页上-->
+                                                {{ address.full_address }}
+                                            </div>
+                                        </div>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <!-- 隐藏的输入框：页面看不见，用来存选中的地址详情（JS用） -->
+                                <input type="hidden" name="delivery_address" id="selectedAddress" value="">
+                            </form>
+                        <!-- 如果用户【没有任何收货地址】，显示这个界面 -->
+                        {% else %}
+                            <div style="text-align: center; padding: 30px; background: #f9fafb; border-radius: 12px; border: 2px dashed #e5e7eb;">
+                                <i class="fas fa-map-marker-alt" style="font-size: 48px; color: #9ca3af; margin-bottom: 12px;"></i>
+                                <p style="color: #6b7280; margin-bottom: 16px;">您还没有添加收货地址</p>
+                                <!-- 跳去添加地址 -->
+                                <a href="{{ url_for('addresses.addresses_page') }}?from=cart" style="display: inline-block; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                                    <i class="fas fa-plus"></i> 添加地址
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 订单价格 / 优惠计算-->
+                    <h3>订单总计</h3>
+                    <div class="summary-row">
+                        <!-- 1. 商品原价总和 -->
+                        <span>商品总价</span>
+                        <span id="cart-subtotal">¥{{ "%.2f"|format(original_total) }}</span>
+                    </div>
+                    <!-- 2. 优惠判断：满1000元打7.5折 -->
+                    {% if has_discount %}
+                    <div class="summary-row" style="color: #10b981; font-weight: 600;">
+                          <!-- 满足优惠条件时显示 -->
+                        <span>
+                            <i class="fas fa-tag" style="margin-right: 4px;"></i>
+                            促销优惠（满{{ "%.0f"|format(discount_threshold) }}元打{{ (discount_rate * 10)|int }}折）
+                        </span>
+                         <span>还差 ¥{{ "%.2f"|format(discount_threshold - original_total) }}</span>
+                    </div>
+                    <!-- 未满足优惠条件时显示 -->
+                    {% else %}
+                    <div class="summary-row" style="color: #6b7280; font-size: 13px;">
+                        <span>
+                            <i class="fas fa-info-circle" style="margin-right: 4px;"></i>
+                            满{{ "%.0f"|format(discount_threshold) }}元可享{{ (discount_rate * 100)|int }}折优惠
+                        </span>
+                        <span>还差 ¥{{ "%.2f"|format(discount_threshold - original_total) }}</span>
+                    </div>
+                    {% endif %}
+                    <!-- 3. 最终应付金额（红色大字） -->
+                    <div class="summary-row total">
+                        <span>应付总额</span>
+                        <span id="cart-total" style="color: #ff4d4f; font-size: 20px; font-weight: 800;">
+                            <!-- 有优惠就划掉原价 -->
+                            {% if has_discount %}
+                            <span style="text-decoration: line-through; color: #9ca3af; font-size: 16px; margin-right: 8px;">¥{{ "%.2f"|format(original_total) }}</span>
+                            {% endif %}
+                            ¥{{ "%.2f"|format(final_total) }}
+                        </span>
+                    </div>
+
+                    <!--  下单按钮（智能切换）-->
+                    <!-- 有地址：显示【立即下单】按钮 -->
+                    {% if addresses %}
+                       <!-- 提交结账：会把 address_id 一起提交到 /checkout -->
+                        <button type="submit" form="checkoutForm" id="submitOrderBtn" class="btn-checkout" style="width: 100%; margin-top: 20px; padding: 15px; text-align: center; background: linear-gradient(135deg, #ff4d4f 0%, #ff6b6b 100%); color: white; text-decoration: none; border-radius: 8px; font-size: 18px; border: none; cursor: pointer; font-weight: 700; box-shadow: 0 4px 15px rgba(255, 77, 79, 0.3); transition: all 0.3s;">
+                            <i class="fas fa-credit-card"></i> 立即下单
+                        </button>
+                    <!-- 没地址：跳转到【先添加地址】按钮 -->
+                    {% else %}
+                        <a href="{{ url_for('addresses.addresses_page') }}?from=cart" class="btn-checkout" style="display: block; width: 100%; margin-top: 20px; padding: 15px; text-align: center; background-color: #667eea; color: white; text-decoration: none; border-radius: 5px; font-size: 18px; font-weight: 600;">
+                            <i class="fas fa-map-marker-alt"></i> 先添加地址
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 如果购物车是空的，显示这个页面 -->
+            {% else %}
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart"></i>
+                 <!-- 按钮：跳去商品页购物 -->
+                <p>您的购物车还是空的</p>
+                <a href="{{ url_for('products.products') }}" class="btn-shopping">马上去购物</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+<!--   把 Flask 后端的「购物车增减数量接口地址」，提前生成好并暴露给前端 JS，让外部 JS 文件能调用接口，实现购物车商品数量无刷新修改。-->
+    <script>
+        // 设置全局变量供JS文件使用
+        // 注意：由于cart_key是动态的，
+        // 1. 定义全局JS变量，存储【增减购物车商品】的后端接口地址
+        //Flask 的 url_for 只能在HTML 模板里用，外部 JS 文件（cart.js）用不了，提供数量增减按钮（AJAX无刷新更新
+        window.increaseCartItemBaseUrl = '{{ url_for("cart.increase_cart_item", cart_key="__CART_KEY__") }}'.replace('__CART_KEY__', '');
+        window.decreaseCartItemBaseUrl = '{{ url_for("cart.decrease_cart_item", cart_key="__CART_KEY__") }}'.replace('__CART_KEY__', '');
+    </script>
+    <!-- 2. 引入外部的购物车JS文件（负责加减数量、请求接口） -->
+    <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+</body>
+</html> 

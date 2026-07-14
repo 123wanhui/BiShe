@@ -1,0 +1,210 @@
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Microsoft YaHei', sans-serif;
+}
+
+@import url('pink-theme.css');
+
+/* 页面基础样式 */
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-image: url('../uploads/avatars/background-image.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* 登录卡片 */
+.login-card {
+    background: var(--bg-card, #FFFFFF);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px var(--shadow-medium, rgba(255, 122, 0, 0.2));
+    overflow: hidden;
+    max-width: 400px;
+    width: 100%;
+    position: relative;
+    transition: transform 0.3s ease;
+    border: 1px solid var(--border-light, #FFE5D4);
+}
+
+.login-card:hover {
+    transform: translateY(-5px);
+}
+
+/* 装饰元素 */
+.login-card::before,
+.login-card::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: var(--orange-accent, #FF7A00);
+    opacity: 0.15;
+}
+
+.login-card::before {
+    top: -50px;
+    right: -50px;
+}
+
+.login-card::after {
+    bottom: -50px;
+    left: -50px;
+    background-color: var(--orange-secondary, #E8C39E);
+}
+
+/* 标题区域 */
+.card-header {
+    padding: 30px 20px 20px;
+    text-align: center;
+}
+
+.card-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1D2129;
+    margin-bottom: 10px;
+}
+
+.card-subtitle {
+    font-size: 16px;
+    color: #86909C;
+}
+
+/* 表单区域 */
+.form-container {
+    padding: 0 20px 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+/* 表单输入框样式 */
+.form-input {
+    width: 100%;
+    padding: 15px 15px 15px 50px;
+    border: 1px solid #DCDFE6;
+    border-radius: 10px;
+    font-size: 18px;
+    color: #6B7785;
+    background: #F2F3F5;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--orange-accent, #FF7A00);
+    background: var(--bg-card, #FFFFFF);
+    box-shadow: 0 0 0 3px var(--shadow-light, rgba(255, 122, 0, 0.1));
+}
+
+/* 输入框图标 */
+.input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #86909C;
+    font-size: 20px;
+}
+
+/* 按钮样式 */
+.btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-white, #FFFFFF);
+    background: var(--btn-accent, #FF7A00);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn:hover {
+    background: var(--btn-accent-hover, #E66A00);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-medium, rgba(255, 122, 0, 0.2));
+}
+
+.btn::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.5);
+    opacity: 0;
+    border-radius: 100%;
+    transform: scale(1, 1) translate(-50%);
+    transform-origin: 50% 50%;
+}
+
+.btn:active::after {
+    width: 150px;
+    height: 150px;
+    opacity: 0.5;
+    transform: scale(0, 0) translate(-50%);
+    transition: transform 0.3s ease-out;
+}
+
+@keyframes ripple {
+    0% {
+        transform: scale(0, 0);
+        opacity: 0.5;
+    }
+    100% {
+        transform: scale(100, 100);
+        opacity: 0;
+    }
+}
+
+/* 注册按钮 */
+.register-btn {
+    background: var(--btn-secondary, #E8C39E);
+    margin-top: 10px;
+}
+
+/* 注册按钮悬停效果 */
+.register-btn:hover {
+    background: var(--btn-secondary-hover, #D4B088);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-medium, rgba(255, 122, 0, 0.2));
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 30px;
+    }
+    
+    .form-input {
+        padding: 12px 12px 12px 40px;
+    }
+    
+    .input-icon {
+        font-size: 18px;
+        left: 12px;
+    }
+    
+    .btn {
+        padding: 12px;
+        font-size: 14px;
+    }
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线点餐系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pink-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <nav class="main-nav">
+                <div class="nav-left">
+                    <a href="{{ url_for('home.home') }}" class="nav-link">首页</a>
+                    <a href="{{ url_for('products.products') }}" class="nav-link active">美食分类</a>
+                    <a href="{{ url_for('cart.cart') }}" class="nav-link">我的购物车</a>
+                    <a href="{{ url_for('orders.my_orders') }}" class="nav-link">我的订单</a>
+                    <a href="{{ url_for('home.problem') }}" class="nav-link">常见问题</a>
+                </div>
+                <div class="nav-right">
+                    <form class="search-box" method="GET" action="{{ url_for('products.products') }}">
+                        <input type="text" name="search_query" placeholder="请输入搜索商品名称" value="{{ request.args.get('search_query', '') }}">
+                        <button type="submit">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </form>
+                    <div style="margin-left: 20px; display: flex; align-items: center; gap: 15px;">
+                        <a href="{{ url_for('user_center.user_center') }}" class="user-center-icon" style="text-decoration: none; color: #555; font-size: 22px;">
+                            {% if current_user_avatar %}
+                                <img src="{{ url_for('static', filename=current_user_avatar) }}" class="navbar-avatar">
+                            {% else %}
+                                <i class="fas fa-user-circle"></i>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('cart.cart') }}" class="cart-icon" style="text-decoration: none; color: #555; position: relative;">
+                            <i class="fas fa-shopping-cart"></i>
+                            {% if cart_total_quantity > 0 %}
+                            <span class="cart-count">{{ cart_total_quantity }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        
+
+        <div class="main-content">
+            <aside class="category-sidebar">
+                <h3>菜品分类</h3>
+                <div class="category-list">
+                          <!-- 1. 【全部】菜品按钮 -->
+                         <!-- 点击跳转到所有菜品页面 -->
+                         <!-- 如果没有选中任何分类，给这个按钮添加 active 高亮样式 -->
+                    <a href="{{ url_for('products.products') }}" class="category-item {{ 'active' if not current_category }}">
+                        <span class="category-icon-wrapper">
+                            <i class="fas fa-border-all"></i>
+                        </span>
+                        <span>全部</span>
+                    </a>
+                       <!-- 2. 定义一组菜品图标（鸡腿、辣椒、鱼、蔬菜等），循环给分类使用 -->
+                    {% set icons = ['fa-drumstick-bite', 'fa-pepper-hot', 'fa-fish', 'fa-leaf', 'fa-seedling', 'fa-carrot', 'fa-egg','fa-utensils'] %}
+                    {% for cat in categories %}
+                     <!-- 每个分类的点击链接，携带分类ID，跳转到对应分类的菜品页 -->
+                     <!-- 如果当前选中的分类ID 和 这个分类ID 一致，就高亮显示 -->
+                        <a href="{{ url_for('products.products', category=cat.id) }}" class="category-item {{ 'active' if current_category and cat.id == current_category|int }}">
+                             <span class="category-icon-wrapper">
+                                <i class="fas {{ icons[loop.index0 % icons|length] }}"></i>
+                            </span>
+                            <span>{{ cat.name }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </aside>
+
+            <main class="product-grid">
+                {% if request.args.get('search_query') %}
+                <div class="search-result-header">
+                    <h4>搜索 “{{ request.args.get('search_query') }}” 的结果</h4>
+                    <a href="{{ url_for('products.products') }}" class="btn-back-to-all">返回查看全部菜品</a>
+                </div>
+                {% endif %}
+
+
+                <div class="products">
+                    <!--1、如果没有餐品，显示该分类下无餐品，如果有餐品，遍历所有餐品-->
+                    {% if not products %}
+                        <p class="no-products-message">该分类下暂无商品。</p>
+                    {% else %}
+                        {% for product in products %}
+                        <div class="product-card">
+                            <div class="product-image">
+                                <!-- 商品图片：优先使用数据库中的 produce_image；否则用占位图；alt:图片加载失败，显示餐品名-->
+                                <img src="{{ url_for('static', filename=product.produce_image) if product.produce_image else 'https://via.placeholder.com/260x200.png?text=' + product.produce_name }}" alt="{{ product.produce_name }}">
+                                 <!-- 点击购物车样式->跳转到这个商品的详情页， -->
+                                <a href="{{ url_for('products.product_detail', product_id=product.produce_id) }}" class="add-to-cart-btn" title="查看详情">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </a>
+                            </div>
+                                <!-- 商品信息区域：点击整块也会跳转详情 -->
+                            <div class="product-info" onclick="window.location.href='{{ url_for('products.product_detail', product_id=product.produce_id) }}'" style="cursor: pointer;">
+                                <!-- 餐品名称 -->
+                                <h4>{{ product.produce_name }}</h4>
+                                <div class="price-section">
+                                    <!-- 餐品价格 -->
+                                    <p class="price">¥{{ "%.2f"|format(product.produce_price) }}</p>
+                                    <!-- 餐品收藏 -->
+                                    <!--1、event.stopPropagation()-阻止事件冒泡，点爱心只触发收藏，不跳转详情;子元素点击会自动传给父元素（必须阻止） -->
+                                    <!--2、toggleFavorite(this, {{ product.produce_id }}) -立即切换图标（空心变实心，或实心变空心），发送请求给后端，更新数据库 -->
+                                    <a href="javascript:void(0);"
+                                       class="favorite-btn {% if product.is_favorited %}favorited{% endif %}"
+                                       onclick="event.stopPropagation(); toggleFavorite(this, {{ product.produce_id }}); return false;">
+                                        <!-- fas实心，far = 空心 -->
+                                       <i class="{% if product.is_favorited %}fas{% else %}far{% endif %} fa-heart"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html> 
